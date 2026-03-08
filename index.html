@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>די מארה מוך</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600&family=Frank+Ruhl+Libre:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#080709;--s1:#100e13;--s2:#171420;--s3:#1f1b2b;
+  --gold:#c9a96e;--gold2:#e8d5a8;--gold3:#a07840;
+  --rose:#d4879f;--rose2:#f0b8ce;
+  --text:#ede8f5;--muted:#6e6480;--muted2:#9488a8;
+  --border:#231f2e;--border2:#2e2840;
+  --green:#7ecba8;--red:#e07878;--blue:#7ea8cb;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;direction:rtl;}
+
+/* =================== AUTH SCREEN =================== */
+#auth-screen{
+position:fixed;inset:0;z-index:10000;background:var(–bg);
+display:flex;align-items:center;justify-content:center;padding:24px;
+transition:opacity .5s,transform .5s;
+}
+#auth-screen::before{
+content:’’;position:absolute;inset:0;pointer-events:none;
+background:radial-gradient(ellipse 70% 50% at 90% 90%,rgba(201,169,110,.07),transparent 65%),
+radial-gradient(ellipse 60% 50% at 10% 10%,rgba(212,135,159,.06),transparent 65%);
+}
+#auth-screen.fade-out{opacity:0;transform:scale(1.02);pointer-events:none;}
+
+.auth-box{
+width:100%;max-width:440px;background:var(–s1);
+border:1px solid var(–border2);border-radius:24px;
+padding:44px 40px;position:relative;overflow:hidden;z-index:1;
+}
+.auth-logo{
+font-family:‘Frank Ruhl Libre’,serif;font-size:32px;font-weight:300;
+letter-spacing:3px;color:var(–gold);text-align:center;margin-bottom:4px;
+}
+.auth-logo em{color:var(–rose);font-style:normal;}
+.auth-tagline{font-size:11px;color:var(–muted);letter-spacing:2px;text-align:center;margin-bottom:28px;}
+
+/* Progress dots */
+.auth-progress{display:flex;gap:6px;justify-content:center;margin-bottom:28px;direction:ltr;}
+.prog-dot{width:6px;height:6px;border-radius:50%;background:var(–border2);transition:all .3s;}
+.prog-dot.active{background:var(–gold);width:20px;border-radius:3px;}
+.prog-dot.done{background:var(–gold3);}
+
+.auth-step{display:none;}
+.auth-step.active{display:block;}
+.auth-title{font-family:‘Frank Ruhl Libre’,serif;font-size:22px;font-weight:400;color:var(–gold2);margin-bottom:6px;}
+.auth-sub{font-size:13px;color:var(–muted);margin-bottom:22px;line-height:1.7;}
+
+/* Phone input */
+.phone-wrap{
+display:flex;align-items:center;flex-direction:row-reverse;
+background:var(–s3);border:1px solid var(–border2);
+border-radius:12px;overflow:hidden;margin-bottom:16px;
+transition:border-color .2s;
+}
+.phone-wrap:focus-within{border-color:var(–gold3);}
+.phone-flag{padding:0 14px;font-size:20px;height:52px;display:flex;align-items:center;background:var(–s2);flex-shrink:0;}
+.phone-code{padding:0 10px;font-size:14px;color:var(–muted2);height:52px;display:flex;align-items:center;background:var(–s2);flex-shrink:0;border-left:1px solid var(–border2);}
+.phone-input{flex:1;background:transparent;border:none;outline:none;padding:0 16px;height:52px;font-size:18px;color:var(–text);font-family:‘Heebo’,sans-serif;letter-spacing:2px;direction:ltr;text-align:left;}
+.phone-input::placeholder{color:var(–muted);font-size:14px;letter-spacing:1px;}
+
+/* OTP */
+.otp-wrap{display:flex;gap:10px;justify-content:center;margin-bottom:18px;direction:ltr;}
+.otp-cell{
+width:58px;height:66px;background:var(–s3);border:1px solid var(–border2);
+border-radius:12px;text-align:center;font-size:26px;font-family:‘Frank Ruhl Libre’,serif;
+color:var(–gold2);outline:none;transition:border-color .2s,box-shadow .2s;caret-color:var(–gold);
+}
+.otp-cell:focus{border-color:var(–gold);box-shadow:0 0 0 3px rgba(201,169,110,.1);}
+.otp-cell.filled{border-color:var(–gold3);background:rgba(201,169,110,.05);}
+
+/* Name / general input */
+.auth-input{
+background:var(–s3);border:1px solid var(–border2);border-radius:12px;
+padding:14px 16px;font-size:15px;color:var(–text);outline:none;
+font-family:‘Heebo’,sans-serif;width:100%;transition:border-color .2s;margin-bottom:12px;
+}
+.auth-input:focus{border-color:var(–gold3);}
+
+/* Buttons */
+.auth-btn{width:100%;padding:15px;border-radius:12px;border:none;cursor:pointer;font-family:‘Heebo’,sans-serif;font-size:15px;font-weight:500;transition:all .25s;margin-bottom:10px;}
+.auth-btn-gold{background:linear-gradient(135deg,var(–gold3),var(–gold));color:var(–bg);}
+.auth-btn-gold:hover{opacity:.9;transform:translateY(-1px);}
+.auth-btn-gold:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+.auth-btn-ghost{background:transparent;color:var(–muted);border:1px solid var(–border2);font-size:13px;padding:11px;}
+.auth-btn-ghost:hover{color:var(–text);border-color:var(–muted);}
+
+.auth-hint{text-align:center;font-size:12px;color:var(–muted);margin-top:6px;line-height:1.7;}
+.auth-hint a{color:var(–gold);cursor:pointer;}
+.otp-timer{text-align:center;font-size:13px;color:var(–muted);margin-bottom:18px;}
+.auth-divider{height:1px;margin:18px 0;background:linear-gradient(90deg,transparent,var(–border2),transparent);}
+
+/* Role badge shown on step 3 */
+.role-badge{
+display:flex;align-items:center;gap:12px;
+background:var(–s3);border:1px solid var(–border2);border-radius:12px;
+padding:14px 16px;margin-bottom:20px;
+}
+.role-badge-icon{font-size:28px;}
+.role-badge-text{flex:1;}
+.role-badge-name{font-size:14px;font-weight:500;color:var(–text);}
+.role-badge-sub{font-size:11px;color:var(–muted);margin-top:2px;}
+.role-badge.client{border-color:rgba(126,203,168,.3);}
+.role-badge.master{border-color:rgba(212,135,159,.3);}
+.role-badge.owner{border-color:rgba(201,169,110,.3);}
+
+/* –– special: owner PIN pad –– */
+.pin-wrap{display:flex;gap:10px;justify-content:center;margin-bottom:18px;direction:ltr;}
+.pin-cell{
+width:52px;height:60px;background:var(–s3);border:1px solid var(–border2);
+border-radius:12px;text-align:center;font-size:24px;
+color:var(–gold2);outline:none;letter-spacing:2px;
+transition:border-color .2s;caret-color:var(–gold);
+-webkit-text-security:disc;
+}
+.pin-cell:focus{border-color:var(–gold);box-shadow:0 0 0 3px rgba(201,169,110,.1);}
+.pin-cell.filled{border-color:var(–gold3);background:rgba(201,169,110,.05);}
+
+/* Invite code input */
+.invite-wrap{
+background:var(–s3);border:1px solid var(–border2);border-radius:12px;
+padding:0 16px;margin-bottom:16px;display:flex;align-items:center;gap:10px;
+transition:border-color .2s;
+}
+.invite-wrap:focus-within{border-color:var(–gold3);}
+.invite-icon{font-size:18px;opacity:.5;}
+.invite-input{
+flex:1;background:transparent;border:none;outline:none;
+padding:14px 0;font-size:18px;color:var(–gold2);
+font-family:‘Heebo’,sans-serif;letter-spacing:3px;
+direction:ltr;text-align:center;text-transform:uppercase;
+}
+.invite-input::placeholder{color:var(–muted);font-size:14px;letter-spacing:2px;text-transform:none;}
+
+/* =================== MAIN APP =================== */
+.topbar{
+display:flex;align-items:center;justify-content:space-between;
+padding:0 28px;height:58px;background:var(–s1);
+border-bottom:1px solid var(–border2);position:sticky;top:0;z-index:200;
+}
+.logo{font-family:‘Frank Ruhl Libre’,serif;font-size:22px;font-weight:400;letter-spacing:2px;color:var(–gold);}
+.logo em{color:var(–rose);font-style:normal;}
+.topright{display:flex;align-items:center;gap:14px;}
+.notif{width:32px;height:32px;border-radius:50%;background:var(–s2);border:1px solid var(–border2);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;position:relative;}
+.notif-dot{position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:var(–rose);border:1px solid var(–bg);}
+.ava{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(–gold3),var(–rose));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:white;cursor:pointer;}
+.logout-btn{padding:5px 14px;border-radius:24px;border:1px solid var(–border2);background:transparent;color:var(–muted);font-family:‘Heebo’,sans-serif;font-size:11px;cursor:pointer;transition:all .2s;}
+.logout-btn:hover{border-color:var(–red);color:var(–red);}
+
+/* Current role pill in topbar */
+.current-role-pill{
+display:flex;align-items:center;gap:7px;
+background:var(–s3);border:1px solid var(–border2);
+border-radius:20px;padding:5px 14px;font-size:12px;color:var(–muted2);
+}
+.current-role-pill .dot{width:7px;height:7px;border-radius:50%;background:var(–gold);}
+.current-role-pill.master .dot{background:var(–rose);}
+.current-role-pill.client .dot{background:var(–green);}
+
+/* Layout */
+.layout{display:flex;min-height:calc(100vh - 58px);}
+.sidebar{width:220px;background:var(–s1);border-left:1px solid var(–border2);padding:20px 0;flex-shrink:0;display:flex;flex-direction:column;}
+.sidebar-panel{display:none;}
+.sidebar-panel.active{display:flex;flex-direction:column;}
+.slabel{font-size:9px;letter-spacing:1.5px;color:var(–muted);padding:12px 18px 5px;opacity:.7;}
+.sitem{display:flex;align-items:center;gap:11px;padding:10px 18px;cursor:pointer;font-size:13px;color:var(–muted2);transition:all .2s;border-right:2px solid transparent;}
+.sitem:hover{color:var(–text);background:var(–s2);}
+.sitem.active{color:var(–gold);background:var(–s2);border-right-color:var(–gold);}
+.sitem .icon{font-size:15px;width:20px;text-align:center;}
+.content{flex:1;padding:28px 32px;overflow-y:auto;max-height:calc(100vh - 58px);}
+
+/* Pages */
+.page{display:none;}
+.page.active{display:block;}
+.ptitle{font-family:‘Frank Ruhl Libre’,serif;font-size:30px;font-weight:300;color:var(–gold2);margin-bottom:4px;}
+.psub{font-size:12px;color:var(–muted);margin-bottom:24px;}
+
+/* Stat cards */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px;}
+.scard{background:var(–s2);border:1px solid var(–border2);border-radius:14px;padding:20px;position:relative;overflow:hidden;}
+.sc-label{font-size:11px;color:var(–muted);margin-bottom:10px;}
+.sc-val{font-size:26px;font-weight:300;color:var(–gold2);font-family:‘Frank Ruhl Libre’,serif;}
+.sc-change{font-size:11px;margin-top:5px;}
+.sc-change.up{color:var(–green);}
+.sc-change.down{color:var(–red);}
+.sc-icon{font-size:20px;position:absolute;top:18px;left:18px;opacity:.4;}
+
+/* Grid layouts */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;}
+.g13{display:grid;grid-template-columns:1fr 1.8fr;gap:16px;margin-bottom:20px;}
+
+/* Box */
+.box{background:var(–s2);border:1px solid var(–border2);border-radius:14px;padding:22px;}
+.box-title{font-size:13px;color:var(–muted2);margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;}
+.box-title span{font-size:12px;color:var(–gold);cursor:pointer;}
+
+/* Chart */
+.chart-wrap{display:flex;align-items:flex-end;gap:8px;height:120px;margin-top:8px;direction:ltr;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;}
+.bar{width:100%;border-radius:4px 4px 0 0;background:linear-gradient(180deg,var(–gold),var(–gold3));min-height:4px;}
+.bar.rose{background:linear-gradient(180deg,var(–rose),var(–rose2));}
+.bar.low{background:linear-gradient(180deg,var(–muted),var(–border2));}
+.bar.high{background:linear-gradient(180deg,var(–green),rgba(126,203,168,.15));}
+.bar-lbl{font-size:9px;color:var(–muted);}
+
+/* Table */
+.tbl{width:100%;border-collapse:collapse;}
+.tbl th{font-size:10px;color:var(–muted);letter-spacing:.5px;padding:8px 12px;border-bottom:1px solid var(–border2);text-align:right;font-weight:400;}
+.tbl td{padding:11px 12px;font-size:13px;border-bottom:1px solid var(–border);vertical-align:middle;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tr:hover td{background:var(–s3);}
+
+/* Badge */
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;}
+.badge.gold{background:rgba(201,169,110,.15);color:var(–gold);}
+.badge.green{background:rgba(126,203,168,.12);color:var(–green);}
+.badge.red{background:rgba(224,120,120,.12);color:var(–red);}
+.badge.rose{background:rgba(212,135,159,.15);color:var(–rose2);}
+.badge.blue{background:rgba(126,168,203,.12);color:var(–blue);}
+
+/* Avatar row */
+.arow{display:flex;align-items:center;gap:10px;}
+.mini-ava{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:white;flex-shrink:0;}
+
+/* Schedule */
+.sch-wrap{overflow-x:auto;}
+.sch-grid{display:grid;grid-template-columns:80px repeat(5,1fr);gap:1px;background:var(–border);border-radius:10px;overflow:hidden;min-width:600px;}
+.sch-head{background:var(–s3);padding:10px 8px;font-size:11px;text-align:center;color:var(–muted2);}
+.sch-time{background:var(–s2);padding:10px 8px;font-size:11px;color:var(–muted);text-align:center;}
+.sch-cell{background:var(–s2);padding:4px;}
+.appt{border-radius:6px;padding:5px 7px;font-size:10px;min-height:34px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;}
+.appt.gold{background:rgba(201,169,110,.18);border-right:2px solid var(–gold);}
+.appt.rose{background:rgba(212,135,159,.18);border-right:2px solid var(–rose);}
+.appt.green{background:rgba(126,203,168,.18);border-right:2px solid var(–green);}
+.appt-name{font-weight:500;color:var(–text);}
+.appt-proc{color:var(–muted2);font-size:9px;margin-top:2px;}
+
+/* Leaderboard */
+.lead-row{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(–border);}
+.lead-row:last-child{border-bottom:none;}
+.lead-rank{font-family:‘Frank Ruhl Libre’,serif;font-size:22px;color:var(–muted);width:28px;text-align:center;}
+.lead-rank.top1{color:var(–gold);}
+.lead-rank.top2{color:var(–muted2);}
+.lead-rank.top3{color:var(–gold3);}
+.lead-info{flex:1;}
+.lead-name{font-size:14px;}
+.lead-detail{font-size:11px;color:var(–muted);margin-top:2px;}
+.lead-bar-wrap{width:120px;height:5px;background:var(–border2);border-radius:3px;overflow:hidden;direction:ltr;}
+.lead-bar{height:100%;border-radius:3px;background:linear-gradient(90deg,var(–gold3),var(–gold));}
+.lead-val{font-size:14px;color:var(–gold2);font-family:‘Frank Ruhl Libre’,serif;width:70px;text-align:center;}
+
+/* History items */
+.hist-item{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(–border);}
+.hist-item:last-child{border-bottom:none;}
+.hist-date{font-size:11px;color:var(–muted);width:65px;flex-shrink:0;padding-top:2px;}
+.hist-content{flex:1;}
+.hist-title{font-size:13px;font-weight:500;margin-bottom:4px;}
+.hist-detail{font-size:12px;color:var(–muted2);}
+.hist-photo{width:44px;height:44px;border-radius:8px;background:var(–s3);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+
+/* Chat */
+.chat-wrap{display:flex;flex-direction:column;gap:12px;margin-bottom:16px;max-height:280px;overflow-y:auto;}
+.msg{display:flex;gap:10px;max-width:80%;}
+.msg.me{flex-direction:row-reverse;align-self:flex-end;}
+.msg-bubble{padding:10px 14px;border-radius:14px;font-size:13px;line-height:1.5;}
+.msg .msg-bubble{background:var(–s3);border-radius:4px 14px 14px 14px;}
+.msg.me .msg-bubble{background:linear-gradient(135deg,var(–gold3),var(–gold));color:var(–bg);border-radius:14px 4px 14px 14px;}
+.msg-time{font-size:10px;color:var(–muted);margin-top:4px;}
+.chat-input-row{display:flex;gap:10px;}
+.chat-input{flex:1;background:var(–s3);border:1px solid var(–border2);border-radius:24px;padding:10px 18px;font-size:13px;color:var(–text);outline:none;font-family:‘Heebo’,sans-serif;}
+.chat-send{width:40px;height:40px;border-radius:50%;background:var(–gold);border:none;cursor:pointer;font-size:16px;color:var(–bg);}
+
+/* Supply */
+.supply-item{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(–border);}
+.supply-item:last-child{border-bottom:none;}
+.supply-name{flex:1;font-size:13px;}
+.supply-qty{font-size:13px;color:var(–muted2);}
+.supply-bar-wrap{width:100px;height:4px;background:var(–border2);border-radius:3px;overflow:hidden;direction:ltr;}
+.supply-bar{height:100%;border-radius:3px;}
+.supply-bar.ok{background:var(–green);}
+.supply-bar.warn{background:var(–gold);}
+.supply-bar.low{background:var(–red);}
+
+/* Calendar */
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.cal-month{font-family:‘Frank Ruhl Libre’,serif;font-size:18px;color:var(–gold2);}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;direction:rtl;}
+.cal-day-name{font-size:9px;color:var(–muted);text-align:center;padding:4px 0;}
+.cal-day{aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;transition:all .2s;color:var(–muted2);}
+.cal-day:hover{background:var(–s3);}
+.cal-day.today{background:var(–gold);color:var(–bg);font-weight:600;}
+.cal-day.has-event::after{content:’’;position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(–rose);}
+.cal-day.has-event{position:relative;}
+.cal-day.appt-day{background:rgba(201,169,110,.15);color:var(–gold);}
+
+/* Points */
+.points-circle{width:120px;height:120px;border-radius:50%;border:3px solid var(–gold);display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 16px;background:radial-gradient(circle,rgba(201,169,110,.08),transparent);}
+.points-num{font-family:‘Frank Ruhl Libre’,serif;font-size:30px;color:var(–gold2);}
+.points-lbl{font-size:10px;color:var(–muted);}
+
+/* Catalog */
+.catalog-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.cat-item{border-radius:12px;overflow:hidden;background:var(–s3);border:1px solid var(–border2);cursor:pointer;transition:transform .2s;}
+.cat-item:hover{transform:translateY(-3px);}
+.cat-img{height:100px;display:flex;align-items:center;justify-content:center;font-size:40px;}
+.cat-label{padding:8px 10px;font-size:11px;color:var(–muted2);}
+
+/* Shop */
+.shop-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.shop-card{background:var(–s2);border:1px solid var(–border2);border-radius:12px;padding:14px;cursor:pointer;transition:all .2s;}
+.shop-card:hover{border-color:var(–gold3);transform:translateY(-2px);}
+.shop-emoji{font-size:28px;margin-bottom:8px;}
+.shop-name{font-size:12px;color:var(–text);margin-bottom:4px;}
+.shop-price{font-size:15px;color:var(–gold);font-family:‘Frank Ruhl Libre’,serif;}
+.shop-pts{font-size:10px;color:var(–muted);}
+
+/* Breakdown */
+.bdown{width:100%;}
+.bdown-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(–border);}
+.bdown-row:last-child{border-bottom:none;}
+.bdown-lbl{font-size:13px;color:var(–muted2);}
+.bdown-val{font-size:13px;color:var(–text);}
+.bdown-val.total{color:var(–gold);font-size:16px;font-family:‘Frank Ruhl Libre’,serif;}
+
+/* Form */
+.fgroup{margin-bottom:14px;}
+.flabel{font-size:11px;color:var(–muted);margin-bottom:5px;display:block;}
+.input{background:var(–s3);border:1px solid var(–border2);border-radius:8px;padding:9px 14px;font-size:13px;color:var(–text);outline:none;font-family:‘Heebo’,sans-serif;width:100%;transition:border-color .2s;}
+.input:focus{border-color:var(–gold3);}
+
+/* Ref */
+.ref-code{background:var(–s3);border:1px dashed var(–gold3);border-radius:10px;padding:16px;text-align:center;margin-bottom:14px;}
+.ref-val{font-family:‘Frank Ruhl Libre’,serif;font-size:26px;color:var(–gold);letter-spacing:6px;direction:ltr;}
+.ref-copy{font-size:11px;color:var(–muted);margin-top:4px;cursor:pointer;}
+
+/* AI */
+.ai-chat-area{background:var(–s3);border-radius:14px;padding:16px;margin-bottom:14px;max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;}
+.ai-msg{font-size:13px;line-height:1.6;color:var(–text);padding:10px 14px;background:var(–s2);border-radius:10px;}
+.ai-msg.user{background:rgba(201,169,110,.12);color:var(–gold2);}
+
+/* Season */
+.season-colors{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap;}
+.scolor{width:36px;height:36px;border-radius:50%;border:2px solid var(–border2);cursor:pointer;transition:transform .2s;}
+.scolor:hover{transform:scale(1.15);}
+
+/* Forecast bars */
+.fbar-wrap{display:flex;align-items:flex-end;gap:5px;height:80px;direction:ltr;}
+.fbar{flex:1;border-radius:4px 4px 0 0;background:linear-gradient(180deg,var(–rose),rgba(212,135,159,.2));min-height:4px;}
+.fbar.low{background:linear-gradient(180deg,var(–red),rgba(224,120,120,.15));}
+.fbar.high{background:linear-gradient(180deg,var(–green),rgba(126,203,168,.15));}
+.fbar-lbl{font-size:9px;color:var(–muted);text-align:center;margin-top:4px;}
+
+/* BTN */
+.btn{padding:8px 20px;border-radius:24px;border:none;cursor:pointer;font-family:‘Heebo’,sans-serif;font-size:12px;font-weight:500;transition:all .2s;}
+.btn-gold{background:var(–gold);color:var(–bg);}
+.btn-gold:hover{background:var(–gold2);}
+.btn-outline{background:transparent;color:var(–gold);border:1px solid var(–gold3);}
+.btn-outline:hover{background:rgba(201,169,110,.1);}
+.btn-sm{padding:5px 14px;font-size:11px;}
+
+/* Pill */
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:20px;font-size:11px;background:var(–s3);color:var(–muted2);border:1px solid var(–border2);}
+.pill .dot{width:7px;height:7px;border-radius:50%;}
+
+/* Shake animation for wrong code */
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.shake{animation:shake .4s ease;}
+
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(–border2);border-radius:4px;}
+
+/* ===== PENDING APPROVAL SCREEN ===== */
+#pending-screen{
+position:fixed;inset:0;z-index:10000;background:var(–bg);
+display:none;flex-direction:column;align-items:center;justify-content:center;
+padding:32px;text-align:center;
+}
+#pending-screen::before{
+content:’’;position:absolute;inset:0;pointer-events:none;
+background:radial-gradient(ellipse 60% 40% at 50% 60%,rgba(212,135,159,.07),transparent 70%);
+}
+.pending-box{
+max-width:420px;width:100%;
+background:var(–s1);border:1px solid var(–border2);
+border-radius:24px;padding:48px 40px;position:relative;z-index:1;
+}
+.pending-icon{
+font-size:56px;margin-bottom:20px;
+animation:float 3s ease-in-out infinite;
+}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.pending-title{
+font-family:‘Frank Ruhl Libre’,serif;font-size:24px;font-weight:300;
+color:var(–gold2);margin-bottom:10px;
+}
+.pending-sub{font-size:13px;color:var(–muted);line-height:1.8;margin-bottom:28px;}
+.pending-phone{
+background:var(–s3);border:1px solid var(–border2);border-radius:12px;
+padding:12px 20px;font-size:15px;color:var(–muted2);
+display:inline-flex;align-items:center;gap:10px;margin-bottom:24px;
+direction:ltr;
+}
+.pending-status{
+display:flex;align-items:center;justify-content:center;gap:8px;
+font-size:12px;color:var(–muted);
+}
+.pending-dot{
+width:8px;height:8px;border-radius:50%;background:var(–gold);
+animation:pulse 1.5s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+
+/* owner approval badge in sidebar */
+.approval-badge{
+display:inline-flex;align-items:center;justify-content:center;
+width:18px;height:18px;border-radius:50%;
+background:var(–rose);color:white;font-size:10px;font-weight:600;
+margin-right:auto;
+}
+
+/* approve list */
+.approve-item{
+display:flex;align-items:center;gap:14px;
+padding:14px 0;border-bottom:1px solid var(–border);
+}
+.approve-item:last-child{border-bottom:none;}
+.approve-info{flex:1;}
+.approve-name{font-size:13px;font-weight:500;}
+.approve-phone{font-size:11px;color:var(–muted);direction:ltr;display:inline-block;}
+.approve-time{font-size:11px;color:var(–muted);margin-top:2px;}
+.approve-actions{display:flex;gap:8px;}
+.btn-approve{padding:6px 14px;border-radius:20px;border:none;cursor:pointer;font-family:‘Heebo’,sans-serif;font-size:12px;background:var(–green);color:var(–bg);font-weight:500;transition:all .2s;}
+.btn-approve:hover{opacity:.85;}
+.btn-deny{padding:6px 14px;border-radius:20px;border:1px solid var(–border2);cursor:pointer;font-family:‘Heebo’,sans-serif;font-size:12px;background:transparent;color:var(–muted);transition:all .2s;}
+.btn-deny:hover{border-color:var(–red);color:var(–red);}
+</style>
+
+</head>
+<body>
+
+<!-- =================== AUTH SCREEN =================== -->
+
+<div id="auth-screen">
+<div class="auth-box">
+  <div class="auth-logo">די <em>מארה</em> מוך</div>
+  <div class="auth-tagline">ניהול סלון ציפורניים</div>
+
+  <div class="auth-progress">
+    <div class="prog-dot active" id="dot1"></div>
+    <div class="prog-dot" id="dot2"></div>
+    <div class="prog-dot" id="dot3"></div>
+  </div>
+
+  <!-- STEP 1: Phone -->
+
+  <div class="auth-step active" id="auth-step1">
+    <div class="auth-title">כניסה או הרשמה</div>
+    <div class="auth-sub">הזיני את מספר הטלפון — נשלח קוד אימות ב-SMS</div>
+    <div class="phone-wrap">
+      <div class="phone-flag">🇮🇱</div>
+      <div class="phone-code">+972</div>
+      <input class="phone-input" id="phoneInput" type="tel" maxlength="10" placeholder="050 000 0000" oninput="handlePhone(this)"/>
+    </div>
+    <button class="auth-btn auth-btn-gold" id="sendSmsBtn" onclick="sendSms()" disabled>שלח קוד →</button>
+    <div class="auth-hint">בלחיצה, את מסכימה ל<a>תנאי השימוש</a></div>
+  </div>
+
+  <!-- STEP 2: OTP -->
+
+  <div class="auth-step" id="auth-step2">
+    <div class="auth-title">קוד מה-SMS</div>
+    <div class="auth-sub" id="smsSubText">שלחנו 4 ספרות למספר<br><strong style="color:var(--gold2);direction:ltr;display:inline-block">+972 50 000 0000</strong></div>
+    <div class="otp-wrap" id="otpWrap">
+      <input class="otp-cell" id="otp1" maxlength="1" type="tel" oninput="otpMove(this,null,'otp2')"/>
+      <input class="otp-cell" id="otp2" maxlength="1" type="tel" oninput="otpMove(this,'otp1','otp3')" onkeydown="otpBack(event,this,'otp1')"/>
+      <input class="otp-cell" id="otp3" maxlength="1" type="tel" oninput="otpMove(this,'otp2','otp4')" onkeydown="otpBack(event,this,'otp2')"/>
+      <input class="otp-cell" id="otp4" maxlength="1" type="tel" oninput="otpMove(this,'otp3',null)" onkeydown="otpBack(event,this,'otp3')"/>
+    </div>
+    <div class="otp-timer" id="otpTimer">שלח שוב בעוד <span id="timerCount">59</span> שניות</div>
+    <button class="auth-btn auth-btn-gold" id="verifyBtn" onclick="verifyOtp()" disabled>אמת →</button>
+    <button class="auth-btn auth-btn-ghost" onclick="backToPhone()">← שנה מספר</button>
+  </div>
+
+  <!-- STEP 3a: New CLIENT — enter name -->
+
+  <div class="auth-step" id="auth-step3-client">
+    <div class="role-badge client">
+      <div class="role-badge-icon">💅</div>
+      <div class="role-badge-text">
+        <div class="role-badge-name">לקוחה</div>
+        <div class="role-badge-sub">גישה לקביעת תור, נקודות ועיצובים</div>
+      </div>
+    </div>
+    <div class="auth-title">ברוכה הבאה! ✨</div>
+    <div class="auth-sub">איך קוראים לך?</div>
+    <input class="auth-input" id="clientName" placeholder="שם פרטי"/>
+    <input class="auth-input" id="clientLast" placeholder="שם משפחה (לא חובה)"/>
+    <button class="auth-btn auth-btn-gold" onclick="enterApp('client')">כניסה לאפליקציה →</button>
+  </div>
+
+  <!-- STEP 3b: MASTER — one-time invite code -->
+
+  <div class="auth-step" id="auth-step3-master">
+    <div class="role-badge master">
+      <div class="role-badge-icon">✨</div>
+      <div class="role-badge-text">
+        <div class="role-badge-name">מניקוריסטית</div>
+        <div class="role-badge-sub">הזיני את הקוד שקיבלת מבעלת הסלון</div>
+      </div>
+    </div>
+    <div class="auth-title">קוד כניסה חד-פעמי</div>
+    <div class="auth-sub">בעלת הסלון שלחה לך קוד — הזיני אותו פעם אחת ותיכנסי</div>
+    <div class="invite-wrap">
+      <div class="invite-icon">🔑</div>
+      <input class="invite-input" id="masterCode" maxlength="9" placeholder="SALON-001" oninput="this.value=this.value.toUpperCase()"/>
+    </div>
+    <button class="auth-btn auth-btn-gold" id="masterVerifyBtn" onclick="verifyMasterCode()">כניסה →</button>
+    <button class="auth-btn auth-btn-ghost" onclick="goToStep('client')">אני לקוחה בעצם ←</button>
+    <div id="masterCodeError" style="text-align:center;font-size:12px;color:var(--red);margin-top:-4px;margin-bottom:8px;display:none;"></div>
+    <div class="auth-hint">הקוד תקף לשימוש חד-פעמי בלבד</div>
+  </div>
+
+  <!-- STEP 3c: OWNER — PIN -->
+
+  <div class="auth-step" id="auth-step3-owner">
+    <div class="role-badge owner">
+      <div class="role-badge-icon">👑</div>
+      <div class="role-badge-text">
+        <div class="role-badge-name">בעלת הסלון</div>
+        <div class="role-badge-sub">גישה מלאה — ניהול, כספים, אנליטיקה</div>
+      </div>
+    </div>
+    <div class="auth-title">קוד ניהול סודי</div>
+    <div class="auth-sub">הזיני את קוד ה-PIN שלך</div>
+    <div class="pin-wrap" id="pinWrap">
+      <input class="pin-cell" id="pin1" maxlength="1" type="tel" oninput="pinMove(this,null,'pin2')"/>
+      <input class="pin-cell" id="pin2" maxlength="1" type="tel" oninput="pinMove(this,'pin1','pin3')" onkeydown="pinBack(event,this,'pin1')"/>
+      <input class="pin-cell" id="pin3" maxlength="1" type="tel" oninput="pinMove(this,'pin2','pin4')" onkeydown="pinBack(event,this,'pin2')"/>
+      <input class="pin-cell" id="pin4" maxlength="1" type="tel" oninput="pinMove(this,'pin3',null)" onkeydown="pinBack(event,this,'pin3')"/>
+    </div>
+    <div id="pinError" style="text-align:center;font-size:12px;color:var(--red);margin-bottom:14px;display:none;">קוד שגוי — נסי שוב</div>
+    <button class="auth-btn auth-btn-gold" id="pinVerifyBtn" onclick="verifyPin()" disabled>כניסה →</button>
+    <button class="auth-btn auth-btn-ghost" onclick="goBackFromOwner()">← חזרה</button>
+    <div class="auth-hint" style="margin-top:8px;">קוד דמו: <span style="color:var(--gold);letter-spacing:2px;">7777</span></div>
+  </div>
+
+  <!-- Role switcher hint (shown on step 2 bottom) -->
+
+  <div id="role-hint" style="display:none;margin-top:16px;">
+    <div class="auth-divider"></div>
+    <div style="text-align:center;font-size:12px;color:var(--muted);line-height:2;">
+      מניקוריסטית? <a onclick="goToStep('master')" style="color:var(--rose);cursor:pointer;">הזיני קוד הצטרפות</a><br>
+      בעלת הסלון? <a onclick="goToStep('owner')" style="color:var(--gold);cursor:pointer;font-weight:500;">כניסת ניהול 👑</a>
+    </div>
+  </div>
+
+  <!-- Owner entry also accessible from step 1 — small hidden link -->
+
+  <div style="text-align:center;margin-top:20px;">
+    <a onclick="goToStep('owner')" style="font-size:10px;color:var(--border2);cursor:pointer;letter-spacing:1px;" id="ownerQuickLink">⚙</a>
+  </div>
+
+</div>
+</div>
+
+<!-- =================== MAIN APP =================== -->
+
+<div id="main-app" style="display:none;">
+
+<div class="topbar">
+  <div class="logo">די <em>מארה</em> מוך</div>
+  <div class="current-role-pill" id="rolePill">
+    <div class="dot"></div>
+    <span id="rolePillText">לקוחה</span>
+  </div>
+  <div class="topright">
+    <div class="notif">🔔<div class="notif-dot"></div></div>
+    <div class="ava" id="topAva">מד</div>
+    <button class="logout-btn" onclick="logout()">יציאה</button>
+  </div>
+</div>
+
+<div class="layout">
+<div class="sidebar">
+
+  <!-- OWNER SIDEBAR -->
+
+  <div class="sidebar-panel" id="sb-owner">
+    <div class="slabel">ראשי</div>
+    <div class="sitem active" onclick="showPage('owner','dashboard',this)"><span class="icon">📊</span>דשבורד</div>
+    <div class="sitem" onclick="showPage('owner','schedule',this)"><span class="icon">📅</span>תורים</div>
+    <div class="sitem" onclick="showPage('owner','finance',this)"><span class="icon">💰</span>כספים</div>
+    <div class="slabel">אנליטיקה</div>
+    <div class="sitem" onclick="showPage('owner','clients',this)"><span class="icon">👥</span>לקוחות</div>
+    <div class="sitem" onclick="showPage('owner','masters',this)"><span class="icon">⭐</span>מניקוריסטיות</div>
+    <div class="sitem" onclick="showPage('owner','supplies',this)"><span class="icon">📦</span>חומרים</div>
+    <div class="slabel">ניהול</div>
+    <div class="sitem" onclick="showPage('owner','procedures',this)"><span class="icon">🧮</span>חישוב טיפולים</div>
+    <div class="sitem" onclick="showPage('owner','forecast',this)"><span class="icon">📈</span>תחזית</div>
+    <div class="sitem" onclick="showPage('owner','chat',this)"><span class="icon">💬</span>צ'אט עם מניקוריסטית</div>
+    <div class="sitem" onclick="showPage('owner','approvals',this)" id="sb-approvals-item"><span class="icon">🔐</span>אישור מניקוריסטיות<div class="approval-badge" id="approvalBadge">1</div></div>
+  </div>
+
+  <!-- MASTER SIDEBAR -->
+
+  <div class="sidebar-panel" id="sb-master">
+    <div class="slabel">עבודה</div>
+    <div class="sitem active" onclick="showPage('master','m-schedule',this)"><span class="icon">📅</span>התורים שלי</div>
+    <div class="sitem" onclick="showPage('master','m-clients',this)"><span class="icon">👥</span>היסטוריית לקוחות</div>
+    <div class="sitem" onclick="showPage('master','m-notes',this)"><span class="icon">📝</span>הערות</div>
+    <div class="slabel">דירוג</div>
+    <div class="sitem" onclick="showPage('master','m-race',this)"><span class="icon">🏆</span>טבלת תחרות</div>
+    <div class="sitem" onclick="showPage('master','m-bonus',this)"><span class="icon">💎</span>בונוסים ופרמיה</div>
+    <div class="sitem" onclick="showPage('master','m-stats',this)"><span class="icon">📊</span>הסטטיסטיקה שלי</div>
+    <div class="slabel">כללי</div>
+    <div class="sitem" onclick="showPage('master','m-chat',this)"><span class="icon">💬</span>צ'אט עם הבעלת</div>
+    <div class="sitem" onclick="showPage('master','m-supplies',this)"><span class="icon">📦</span>חומרים</div>
+  </div>
+
+  <!-- CLIENT SIDEBAR -->
+
+  <div class="sidebar-panel" id="sb-client">
+    <div class="slabel">אני</div>
+    <div class="sitem active" onclick="showPage('client','c-home',this)"><span class="icon">🏠</span>ראשי</div>
+    <div class="sitem" onclick="showPage('client','c-book',this)"><span class="icon">📅</span>קביעת תור</div>
+    <div class="sitem" onclick="showPage('client','c-history',this)"><span class="icon">💅</span>היסטוריית ציפורניים</div>
+    <div class="slabel">הטבות</div>
+    <div class="sitem" onclick="showPage('client','c-points',this)"><span class="icon">⭐</span>נקודות</div>
+    <div class="sitem" onclick="showPage('client','c-ref',this)"><span class="icon">🎁</span>חברה מביאה חברה</div>
+    <div class="sitem" onclick="showPage('client','c-shop',this)"><span class="icon">🛍️</span>חנות מיני</div>
+    <div class="slabel">השראה</div>
+    <div class="sitem" onclick="showPage('client','c-catalog',this)"><span class="icon">📷</span>קטלוג עיצובים</div>
+    <div class="sitem" onclick="showPage('client','c-season',this)"><span class="icon">🌸</span>יועצת עונתית</div>
+    <div class="sitem" onclick="showPage('client','c-ai',this)"><span class="icon">🤖</span>אסיסטנט AI</div>
+    <div class="slabel">אישי</div>
+    <div class="sitem" onclick="showPage('client','c-calendar',this)"><span class="icon">🗓️</span>היומן שלי</div>
+  </div>
+
+</div>
+<div class="content">
+
+<!-- OWNER PAGES -->
+
+<div class="page active" id="page-dashboard">
+  <div class="ptitle">דשבורד</div>
+  <div class="psub">היום, 8 במרץ 2026 • שבת — יום עמוס 🔥</div>
+  <div class="stats">
+    <div class="scard"><div class="sc-icon">💰</div><div class="sc-label">הכנסות היום</div><div class="sc-val">₪3,840</div><div class="sc-change up">▲ 12% לעומת אתמול</div></div>
+    <div class="scard"><div class="sc-icon">👥</div><div class="sc-label">לקוחות היום</div><div class="sc-val">18</div><div class="sc-change up">▲ 3 מעל הממוצע</div></div>
+    <div class="scard"><div class="sc-icon">🔁</div><div class="sc-label">חזרת לקוחות</div><div class="sc-val">73%</div><div class="sc-change up">▲ 5% לעומת חודש</div></div>
+    <div class="scard"><div class="sc-icon">⚠️</div><div class="sc-label">חלונות פנויים</div><div class="sc-val">4</div><div class="sc-change down">14:00, 15:30, 17:00, 18:30</div></div>
+  </div>
+  <div class="g2">
+    <div class="box"><div class="box-title">הכנסות שבועיות</div><div class="chart-wrap">
+      <div class="bar-col"><div class="bar" style="height:55%"></div><div class="bar-lbl">א'</div></div>
+      <div class="bar-col"><div class="bar" style="height:72%"></div><div class="bar-lbl">ב'</div></div>
+      <div class="bar-col"><div class="bar" style="height:48%"></div><div class="bar-lbl">ג'</div></div>
+      <div class="bar-col"><div class="bar" style="height:88%"></div><div class="bar-lbl">ד'</div></div>
+      <div class="bar-col"><div class="bar rose" style="height:95%"></div><div class="bar-lbl">ה'</div></div>
+      <div class="bar-col"><div class="bar" style="height:100%"></div><div class="bar-lbl">ו'</div></div>
+    </div></div>
+    <div class="box"><div class="box-title">הטיפולים המובילים</div><table class="tbl">
+      <tr><th>טיפול</th><th>יח'</th><th>סכום</th></tr>
+      <tr><td>מניקור + ג'ל</td><td>8</td><td>₪1,760</td></tr>
+      <tr><td>הארכות</td><td>5</td><td>₪1,250</td></tr>
+      <tr><td>פדיקור</td><td>3</td><td>₪570</td></tr>
+    </table></div>
+  </div>
+  <div class="box"><div class="box-title">מניקוריסטיות היום</div><table class="tbl">
+    <tr><th>שם</th><th>לקוחות</th><th>הכנסות</th><th>חזרה</th><th>סטטוס</th></tr>
+    <tr><td><div class="arow"><div class="mini-ava" style="background:linear-gradient(135deg,#c9a96e,#a07840)">יל</div>יעל לוי</div></td><td>5</td><td>₪1,100</td><td>80%</td><td><span class="badge green">עובדת</span></td></tr>
+    <tr><td><div class="arow"><div class="mini-ava" style="background:linear-gradient(135deg,#d4879f,#c4637e)">שכ</div>שירה כהן</div></td><td>4</td><td>₪900</td><td>75%</td><td><span class="badge green">עובדת</span></td></tr>
+    <tr><td><div class="arow"><div class="mini-ava" style="background:linear-gradient(135deg,#7ea8cb,#4a7aab)">מא</div>מיה אברהם</div></td><td>3</td><td>₪660</td><td>68%</td><td><span class="badge gold">הפסקה</span></td></tr>
+  </table></div>
+</div>
+
+<div class="page" id="page-schedule">
+  <div class="ptitle">כל התורים</div>
+  <div class="psub">לוח זמנים מלא — את רואה את כל המניקוריסטיות</div>
+  <div style="display:flex;gap:10px;margin-bottom:18px;">
+    <button class="btn btn-outline btn-sm">▶ א' 9 מרץ</button>
+    <button class="btn btn-gold btn-sm">היום</button>
+    <button class="btn btn-outline btn-sm">ג' 11 מרץ ◀</button>
+    <div style="flex:1"></div>
+    <button class="btn btn-gold btn-sm">+ הוסף תור</button>
+  </div>
+  <div class="box"><div class="sch-wrap"><div class="sch-grid">
+    <div class="sch-head"></div><div class="sch-head">יעל ל.</div><div class="sch-head">שירה כ.</div><div class="sch-head">מיה א.</div><div class="sch-head">נועה ב.</div><div class="sch-head">רונית ש.</div>
+    <div class="sch-time">10:00</div>
+    <div class="sch-cell"><div class="appt gold"><div class="appt-name">מיכל ד.</div><div class="appt-proc">מניקור ג'ל</div></div></div>
+    <div class="sch-cell"><div class="appt rose"><div class="appt-name">שרה פ.</div><div class="appt-proc">הארכות</div></div></div>
+    <div class="sch-cell"></div>
+    <div class="sch-cell"><div class="appt green"><div class="appt-name">אביגיל מ.</div><div class="appt-proc">פדיקור</div></div></div>
+    <div class="sch-cell"></div>
+    <div class="sch-time">14:00</div>
+    <div class="sch-cell" style="background:rgba(224,120,120,.06);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--red);">פנוי</div>
+    <div class="sch-cell"><div class="appt rose"><div class="appt-name">טובה כ.</div><div class="appt-proc">הארכות</div></div></div>
+    <div class="sch-cell"><div class="appt gold"><div class="appt-name">אסתר נ.</div><div class="appt-proc">פדיקור</div></div></div>
+    <div class="sch-cell"></div><div class="sch-cell"></div>
+  </div></div></div>
+</div>
+
+<div class="page" id="page-finance">
+  <div class="ptitle">כספים</div><div class="psub">הכנסות, הוצאות, רווח מלא</div>
+  <div class="stats"><div class="scard"><div class="sc-icon">📈</div><div class="sc-label">הכנסות (מרץ)</div><div class="sc-val">₪18,800</div><div class="sc-change up">▲ 8%</div></div><div class="scard"><div class="sc-icon">📉</div><div class="sc-label">הוצאות (מרץ)</div><div class="sc-val">₪9,200</div></div><div class="scard"><div class="sc-icon">💎</div><div class="sc-label">רווח (מרץ)</div><div class="sc-val">₪9,600</div><div class="sc-change up">▲ 14%</div></div><div class="scard"><div class="sc-icon">🎯</div><div class="sc-label">עמידה ביעד</div><div class="sc-val">82%</div></div></div>
+  <div class="box"><div class="box-title">מבנה הוצאות</div><div class="bdown"><div class="bdown-row"><div class="bdown-lbl">שכר מניקוריסטיות</div><div class="bdown-val">₪4,480</div></div><div class="bdown-row"><div class="bdown-lbl">שכירות</div><div class="bdown-val">₪2,800</div></div><div class="bdown-row"><div class="bdown-lbl">חומרים</div><div class="bdown-val">₪1,200</div></div><div class="bdown-row"><div class="bdown-lbl">שיווק</div><div class="bdown-val">₪450</div></div><div class="bdown-row"><div class="bdown-lbl" style="color:var(--text)">סה"כ</div><div class="bdown-val total">₪9,200</div></div></div></div>
+</div>
+
+<div class="page" id="page-clients">
+  <div class="ptitle">לקוחות</div><div class="psub">ניתוח בסיס לקוחות</div>
+  <div class="stats3"><div class="scard"><div class="sc-label">סה"כ לקוחות</div><div class="sc-val">284</div></div><div class="scard"><div class="sc-label">חדשות החודש</div><div class="sc-val">31</div></div><div class="scard"><div class="sc-label">ממוצע עסקה</div><div class="sc-val">₪210</div></div></div>
+  <div class="box"><div class="box-title">בסיס לקוחות</div><table class="tbl">
+    <tr><th>לקוחה</th><th>ביקורים</th><th>אחרון</th><th>מניקוריסטית</th><th>סטטוס</th></tr>
+    <tr><td><div class="arow"><div class="mini-ava" style="background:linear-gradient(135deg,#c9a96e,#a07840)">מד</div>מיכל דוד</div></td><td>24</td><td>5 מרץ</td><td>יעל ל.</td><td><span class="badge green">קבועה</span></td></tr>
+    <tr><td><div class="arow"><div class="mini-ava" style="background:linear-gradient(135deg,#d4879f,#c4637e)">שפ</div>שרה פרץ</div></td><td>8</td><td>1 מרץ</td><td>שירה כ.</td><td><span class="badge gold">פעילה</span></td></tr>
+    <tr><td><div class="arow"><div class="mini-ava" style="background:linear-gradient(135deg,#7ea8cb,#4a7aab)">אנ</div>אביגיל נחום</div></td><td>1</td><td>15 ינו'</td><td>נועה ב.</td><td><span class="badge red">סיכון</span></td></tr>
+  </table></div>
+</div>
+
+<div class="page" id="page-masters">
+  <div class="ptitle">מניקוריסטיות</div><div class="psub">יעילות, חזרת לקוחות, פרמיות</div>
+  <div class="box"><div class="box-title">דירוג — מרץ 2026</div>
+    <div class="lead-row"><div class="lead-rank top1">1</div><div class="mini-ava" style="background:linear-gradient(135deg,#c9a96e,#a07840)">יל</div><div class="lead-info"><div class="lead-name">יעל לוי</div><div class="lead-detail">80% חזרה · 42 לקוחות</div></div><div class="lead-bar-wrap"><div class="lead-bar" style="width:100%"></div></div><div class="lead-val">₪6,740</div><span class="badge green">פרמיה ✓</span></div>
+    <div class="lead-row"><div class="lead-rank top2">2</div><div class="mini-ava" style="background:linear-gradient(135deg,#d4879f,#c4637e)">שכ</div><div class="lead-info"><div class="lead-name">שירה כהן</div><div class="lead-detail">75% חזרה · 37 לקוחות</div></div><div class="lead-bar-wrap"><div class="lead-bar" style="width:78%"></div></div><div class="lead-val">₪5,650</div><span class="badge gold">כמעט</span></div>
+    <div class="lead-row"><div class="lead-rank top3">3</div><div class="mini-ava" style="background:linear-gradient(135deg,#7ea8cb,#4a7aab)">מא</div><div class="lead-info"><div class="lead-name">מיה אברהם</div><div class="lead-detail">68% חזרה · 28 לקוחות</div></div><div class="lead-bar-wrap"><div class="lead-bar" style="width:57%"></div></div><div class="lead-val">₪4,080</div><span class="badge red">לא</span></div>
+  </div>
+</div>
+
+<div class="page" id="page-supplies">
+  <div class="ptitle">בקרת חומרים</div><div class="psub">מלאי ויתרות</div>
+  <div class="box"><div class="box-title">חומרים</div>
+    <div class="supply-item"><div class="supply-name">בסיס Rubber (Kodi)</div><div class="supply-qty">12 יח'</div><div class="supply-bar-wrap"><div class="supply-bar ok" style="width:80%"></div></div><span class="badge green">תקין</span></div>
+    <div class="supply-item"><div class="supply-name">ג'ל לק (OPI)</div><div class="supply-qty">6 יח'</div><div class="supply-bar-wrap"><div class="supply-bar warn" style="width:40%"></div></div><span class="badge gold">מעט</span></div>
+    <div class="supply-item"><div class="supply-name">טופ קוט ללא דביקות</div><div class="supply-qty">2 יח'</div><div class="supply-bar-wrap"><div class="supply-bar low" style="width:15%"></div></div><span class="badge red">קריטי!</span></div>
+  </div>
+</div>
+
+<div class="page" id="page-procedures">
+  <div class="ptitle">חישוב עלות טיפולים</div><div class="psub">עלות עצמית ורווחיות</div>
+  <div class="g2">
+    <div class="box"><div class="box-title">מחשבון</div>
+      <div class="fgroup"><label class="flabel">שם הטיפול</label><input class="input" value="מניקור + ג'ל לק"/></div>
+      <div class="fgroup"><label class="flabel">חומרים (₪)</label><input class="input" value="18"/></div>
+      <div class="fgroup"><label class="flabel">זמן (דקות)</label><input class="input" value="90"/></div>
+      <div style="background:var(--s3);border-radius:10px;padding:14px;">
+        <div class="bdown-row"><div class="bdown-lbl">עלות עצמית</div><div class="bdown-val">₪108</div></div>
+        <div class="bdown-row"><div class="bdown-lbl">מחיר מכירה</div><div class="bdown-val">₪220</div></div>
+        <div class="bdown-row"><div class="bdown-lbl">רווח</div><div class="bdown-val total">₪112</div></div>
+      </div>
+    </div>
+    <div class="box"><div class="box-title">טבלת שירותים</div><table class="tbl">
+      <tr><th>שירות</th><th>עלות</th><th>מחיר</th><th>מרווח</th></tr>
+      <tr><td>מניקור ג'ל</td><td>₪108</td><td>₪220</td><td><span style="color:var(--green)">51%</span></td></tr>
+      <tr><td>הארכות</td><td>₪85</td><td>₪250</td><td><span style="color:var(--green)">66%</span></td></tr>
+      <tr><td>פדיקור</td><td>₪70</td><td>₪190</td><td><span style="color:var(--green)">63%</span></td></tr>
+    </table></div>
+  </div>
+</div>
+
+<div class="page" id="page-forecast">
+  <div class="ptitle">תחזית</div><div class="psub">חיזוי עומסים והכנסות</div>
+  <div class="box" style="margin-bottom:18px;"><div class="box-title">תחזית עומס — אפריל 2026</div>
+    <div class="fbar-wrap" style="margin-bottom:6px;">
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;"><div class="fbar high" style="height:90%;width:100%"></div><div class="fbar-lbl">1-7</div></div>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;"><div class="fbar" style="height:70%;width:100%"></div><div class="fbar-lbl">8-14</div></div>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;"><div class="fbar low" style="height:40%;width:100%"></div><div class="fbar-lbl">15-21</div></div>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;"><div class="fbar" style="height:65%;width:100%"></div><div class="fbar-lbl">22-28</div></div>
+    </div>
+    <div class="pill"><div class="dot" style="background:var(--red)"></div>15-21 — ימים חלשים, שקלי מבצע</div>
+  </div>
+  <div class="box"><div class="box-title">המלצות AI</div>
+    <div class="ai-chat-area"><div class="ai-msg">📊 15-21 באפריל היסטורית חלשים. המלצה: פדיקור -20% ו-SMS ל-38 לקוחות שלא ביקרו 3+ שבועות.</div></div>
+    <button class="btn btn-gold btn-sm">שלח הודעה ללקוחות</button>
+  </div>
+</div>
+
+<div class="page" id="page-chat">
+  <div class="ptitle">צ'אט</div><div class="psub">שיחה פרטית עם מניקוריסטית</div>
+  <div class="g2">
+    <div class="box"><div class="box-title">בחרי מניקוריסטית</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div class="sitem active" style="border-radius:8px;border:1px solid var(--gold3);border-right:2px solid var(--gold);"><div class="mini-ava" style="background:linear-gradient(135deg,#c9a96e,#a07840)">יל</div>יעל לוי<span class="badge green" style="margin-right:auto">מחוברת</span></div>
+        <div class="sitem" style="border-radius:8px;border:1px solid var(--border2)"><div class="mini-ava" style="background:linear-gradient(135deg,#d4879f,#c4637e)">שכ</div>שירה כהן</div>
+      </div>
+    </div>
+    <div class="box" style="display:flex;flex-direction:column;"><div class="box-title">יעל לוי</div>
+      <div class="chat-wrap">
+        <div class="msg"><div><div class="msg-bubble">לקוחה ב-14:30 רוצה לשנות עיצוב — אפשר 30 דקות נוספות?</div><div class="msg-time">14:02</div></div></div>
+        <div class="msg me"><div><div class="msg-bubble">כן — יש פנוי ב-15:30. תזזי את הבאה.</div><div class="msg-time">14:05</div></div></div>
+        <div class="msg"><div><div class="msg-bubble">הטופ קוט נגמר 😅</div><div class="msg-time">14:07</div></div></div>
+        <div class="msg me"><div><div class="msg-bubble">כבר הזמנתי. יגיע מחר 🙌</div><div class="msg-time">14:09</div></div></div>
+      </div>
+      <div class="chat-input-row"><input class="chat-input" placeholder="כתבי ליעל..."><button class="chat-send">←</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- MASTER PAGES -->
+
+<div class="page" id="page-m-schedule">
+  <div class="ptitle">התורים שלי</div><div class="psub">יעל לוי · היום, 8 מרץ</div>
+  <div class="stats3"><div class="scard"><div class="sc-label">לקוחות היום</div><div class="sc-val">5</div></div><div class="scard"><div class="sc-label">הכנסות היום</div><div class="sc-val">₪1,100</div></div><div class="scard"><div class="sc-label">חלונות פנויים</div><div class="sc-val">1</div></div></div>
+  <div class="box"><div class="box-title">לוח זמנים</div><table class="tbl">
+    <tr><th>שעה</th><th>לקוחה</th><th>טיפול</th><th>מחיר</th><th>סטטוס</th></tr>
+    <tr><td>10:00</td><td>מיכל ד.</td><td>מניקור ג'ל</td><td>₪220</td><td><span class="badge green">הסתיים</span></td></tr>
+    <tr><td>12:00</td><td>שרה פ.</td><td>פדיקור</td><td>₪190</td><td><span class="badge green">הסתיים</span></td></tr>
+    <tr><td>13:30</td><td>רחל ג.</td><td>הארכות</td><td>₪250</td><td><span class="badge gold">עכשיו</span></td></tr>
+    <tr><td style="color:var(--red)">14:30</td><td style="color:var(--muted)">—</td><td style="color:var(--muted)">פנוי</td><td></td><td><span class="badge red">ריק</span></td></tr>
+    <tr><td>16:00</td><td>טובה כ.</td><td>מניקור ג'ל</td><td>₪220</td><td><span class="badge blue">ממתינה</span></td></tr>
+  </table></div>
+</div>
+
+<div class="page" id="page-m-clients">
+  <div class="ptitle">היסטוריית לקוחות</div><div class="psub">בסיס, חומרים, תגובות</div>
+  <div class="g13">
+    <div class="box"><input class="input" placeholder="🔍 חיפוש..." style="margin-bottom:12px;"><table class="tbl">
+      <tr><th>לקוחה</th><th>ביקורים</th></tr>
+      <tr style="cursor:pointer;background:rgba(201,169,110,.05)"><td><div class="arow"><div class="mini-ava" style="background:linear-gradient(135deg,#c9a96e,#a07840);font-size:9px;">מד</div>מיכל דוד</div></td><td>18</td></tr>
+      <tr style="cursor:pointer"><td><div class="arow"><div class="mini-ava" style="background:linear-gradient(135deg,#d4879f,#c4637e);font-size:9px;">רג</div>רחל גולן</div></td><td>12</td></tr>
+    </table></div>
+    <div class="box"><div class="box-title">מיכל דוד</div>
+      <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;"><span class="badge gold">18 ביקורים</span><span class="badge red">נטייה להתקלפות</span></div>
+      <div class="hist-item"><div class="hist-date">היום</div><div class="hist-content"><div class="hist-title">מניקור ג'ל · ₪220</div><div class="hist-detail">בסיס: Kodi Rubber Pink · OPI L16 · שברים: 0 ✓</div></div><div class="hist-photo">💅</div></div>
+      <div class="hist-item"><div class="hist-date">12 פבר'</div><div class="hist-content"><div class="hist-title">מניקור ג'ל · ₪220</div><div class="hist-detail">⚠️ התקלפות ב-2 ציפורניים — שינינו בסיס ל-Pink</div></div><div class="hist-photo">⚠️</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-m-notes">
+  <div class="ptitle">הערות</div><div class="psub">תבנית לאחר כל טיפול</div>
+  <div class="g2">
+    <div class="box"><div class="box-title">הערה חדשה</div>
+      <div class="fgroup"><label class="flabel">טיפול</label><input class="input" value="מניקור ג'ל לק"/></div>
+      <div class="fgroup"><label class="flabel">בסיס</label><input class="input" value="Kodi Rubber Pink"/></div>
+      <div class="fgroup"><label class="flabel">צבע</label><input class="input" value="OPI NL L16 Bubble Bath"/></div>
+      <div class="fgroup"><label class="flabel">שברים</label><input class="input" value="0 — מושלם"/></div>
+      <div class="fgroup"><label class="flabel">תמונה</label><div style="border:1px dashed var(--border2);border-radius:8px;padding:18px;text-align:center;color:var(--muted);font-size:12px;cursor:pointer;">📷 צרפי תמונה</div></div>
+      <button class="btn btn-gold" style="width:100%;margin-top:4px;">שמור בהיסטוריית לקוחה</button>
+    </div>
+    <div class="box"><div class="box-title">הערות אחרונות</div>
+      <div class="hist-item"><div class="hist-date">היום</div><div class="hist-content"><div class="hist-title">מיכל ד.</div><div class="hist-detail">Kodi Pink · OPI L16 · שברים: 0</div></div></div>
+      <div class="hist-item"><div class="hist-date">7 מרץ</div><div class="hist-content"><div class="hist-title">רחל ג.</div><div class="hist-detail">התקלפות ב-3 ציפורניים — להחליף בסיס</div></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-m-race">
+  <div class="ptitle">טבלת תחרות 🏆</div><div class="psub">מי הכי טובה החודש?</div>
+  <div class="box" style="border:1px solid var(--gold3)">
+    <div class="lead-row"><div class="lead-rank top1">1</div><div class="mini-ava" style="background:linear-gradient(135deg,#c9a96e,#a07840)">יל</div><div class="lead-info"><div class="lead-name" style="color:var(--gold)">יעל לוי ← את!</div><div class="lead-detail">42 לקוחות · 80% חזרה</div></div><div class="lead-bar-wrap"><div class="lead-bar" style="width:100%"></div></div><div class="lead-val">₪6,740</div></div>
+    <div class="lead-row"><div class="lead-rank top2">2</div><div class="mini-ava" style="background:linear-gradient(135deg,#d4879f,#c4637e)">שכ</div><div class="lead-info"><div class="lead-name">שירה כהן</div><div class="lead-detail">37 לקוחות · 75% חזרה</div></div><div class="lead-bar-wrap"><div class="lead-bar" style="width:78%"></div></div><div class="lead-val">₪5,650</div></div>
+    <div class="lead-row"><div class="lead-rank top3">3</div><div class="mini-ava" style="background:linear-gradient(135deg,#7ea8cb,#4a7aab)">מא</div><div class="lead-info"><div class="lead-name">מיה אברהם</div><div class="lead-detail">28 לקוחות · 68% חזרה</div></div><div class="lead-bar-wrap"><div class="lead-bar" style="width:57%"></div></div><div class="lead-val">₪4,080</div></div>
+  </div>
+  <div class="box" style="margin-top:16px;"><div class="box-title">תנאי פרמיה</div><div class="bdown">
+    <div class="bdown-row"><div class="bdown-lbl">חזרה ≥ 75%</div><div class="bdown-val" style="color:var(--green)">✓ 80%</div></div>
+    <div class="bdown-row"><div class="bdown-lbl">הכנסות ≥ ₪5,500</div><div class="bdown-val" style="color:var(--green)">✓ ₪6,740</div></div>
+    <div class="bdown-row"><div class="bdown-lbl">הפרמיה שלך</div><div class="bdown-val total">₪600 🎉</div></div>
+  </div></div>
+</div>
+
+<div class="page" id="page-m-bonus">
+  <div class="ptitle">בונוסים ופרמיות</div>
+  <div class="stats3"><div class="scard"><div class="sc-label">בסיס</div><div class="sc-val">₪4,500</div></div><div class="scard"><div class="sc-label">% הכנסות</div><div class="sc-val">₪2,022</div></div><div class="scard"><div class="sc-label">פרמיה</div><div class="sc-val" style="color:var(--gold)">₪600</div></div></div>
+  <div class="box"><div class="bdown">
+    <div class="bdown-row"><div class="bdown-lbl">בסיס</div><div class="bdown-val">₪4,500</div></div>
+    <div class="bdown-row"><div class="bdown-lbl">% ממכירות</div><div class="bdown-val">₪2,022</div></div>
+    <div class="bdown-row"><div class="bdown-lbl">פרמיה</div><div class="bdown-val">₪600</div></div>
+    <div class="bdown-row"><div class="bdown-lbl">בונוס אפס שברים</div><div class="bdown-val">₪200</div></div>
+    <div class="bdown-row"><div class="bdown-lbl" style="color:var(--text)">סה"כ</div><div class="bdown-val total">₪7,322</div></div>
+  </div></div>
+</div>
+
+<div class="page" id="page-m-stats">
+  <div class="ptitle">הסטטיסטיקה שלי</div>
+  <div class="stats"><div class="scard"><div class="sc-label">חזרת לקוחות</div><div class="sc-val">80%</div><div class="sc-change up">▲ 5%</div></div><div class="scard"><div class="sc-label">שברים</div><div class="sc-val">2%</div><div class="sc-change up">▼ שיפור</div></div><div class="scard"><div class="sc-label">ממוצע עסקה</div><div class="sc-val">₪229</div></div><div class="scard"><div class="sc-label">שביעות רצון</div><div class="sc-val">4.9 ⭐</div></div></div>
+</div>
+
+<div class="page" id="page-m-chat">
+  <div class="ptitle">צ'אט עם הבעלת</div>
+  <div class="box" style="max-width:560px;">
+    <div class="box-title">דיאנה (בעלת הסלון)</div>
+    <div class="chat-wrap">
+      <div class="msg"><div><div class="msg-bubble">הטופ קוט נגמר 😅</div><div class="msg-time">14:07</div></div></div>
+      <div class="msg me"><div><div class="msg-bubble">כבר הזמנתי. יגיע מחר 🙌</div><div class="msg-time">14:09</div></div></div>
+    </div>
+    <div class="chat-input-row"><input class="chat-input" placeholder="כתבי..."><button class="chat-send">←</button></div>
+  </div>
+</div>
+
+<div class="page" id="page-m-supplies">
+  <div class="ptitle">חומרים בתחנה שלי</div>
+  <div class="box" style="max-width:480px;">
+    <div class="supply-item"><div class="supply-name">בסיס Kodi Rubber Pink</div><div class="supply-qty">3 יח'</div><div class="supply-bar-wrap"><div class="supply-bar ok" style="width:70%"></div></div><span class="badge green">תקין</span></div>
+    <div class="supply-item"><div class="supply-name">טופ ללא דביקות</div><div class="supply-qty">1 יח'</div><div class="supply-bar-wrap"><div class="supply-bar low" style="width:10%"></div></div><span class="badge red">קריטי!</span></div>
+    <div style="margin-top:14px;"><button class="btn btn-outline btn-sm">📢 עדכני את הבעלת</button></div>
+  </div>
+</div>
+
+<!-- CLIENT PAGES -->
+
+<div class="page" id="page-c-home">
+  <div class="ptitle">ברוכה הבאה, מיכל ✨</div><div class="psub">די מארה מוך · הסיסטנט האישי שלך</div>
+  <div class="stats3">
+    <div class="scard" style="border:1px solid var(--gold3)"><div class="sc-icon">⭐</div><div class="sc-label">הנקודות שלך</div><div class="sc-val" style="color:var(--gold)">1,240</div><div class="sc-change up">= ₪62 לטיפול הבא</div></div>
+    <div class="scard"><div class="sc-icon">📅</div><div class="sc-label">התור הבא</div><div class="sc-val" style="font-size:18px;">22 מרץ</div><div class="sc-change">14:00 · יעל ל.</div></div>
+    <div class="scard"><div class="sc-icon">🔔</div><div class="sc-label">תזכורת</div><div class="sc-val" style="font-size:16px;">14 ימים</div><div class="sc-change up">חידוש ציפורניים!</div></div>
+  </div>
+  <div class="g2">
+    <div class="box"><div class="box-title">📢 שכחת פדיקור?</div>
+      <div style="font-size:13px;color:var(--muted2);line-height:1.7;margin-bottom:14px;">עברו <span style="color:var(--gold)">6 שבועות</span> מהפדיקור האחרון! מבצע: <span style="color:var(--rose)">-10%</span> עד 15 מרץ.</div>
+      <button class="btn btn-gold btn-sm">קבעי תור לפדיקור</button>
+    </div>
+    <div class="box"><div class="box-title">🌸 טרנד החודש</div>
+      <div class="season-colors">
+        <div class="scolor" style="background:#E8B4B8;" title="ורוד עפרוני"></div>
+        <div class="scolor" style="background:#C5A880;" title="קרמל"></div>
+        <div class="scolor" style="background:#B8CEB8;" title="מרווה"></div>
+        <div class="scolor" style="background:#D4A5C9;" title="לבנדר"></div>
+        <div class="scolor" style="background:#F0E0C8;" title="וניל"></div>
+      </div>
+      <div style="font-size:11px;color:var(--muted)">עברי על הצבע לצפייה בשם</div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-c-book">
+  <div class="ptitle">קביעת תור</div><div class="psub">הזמיני תור בקלות</div>
+  <div class="g2">
+    <div class="box"><div class="box-title">בחרי שירות</div>
+      <div class="fgroup"><label class="flabel">שירות</label><select class="input"><option>מניקור + ג'ל — ₪220</option><option>הארכות — ₪250</option><option>פדיקור — ₪190</option></select></div>
+      <div class="fgroup"><label class="flabel">מניקוריסטית</label><select class="input"><option>יעל לוי ⭐ 4.9</option><option>שירה כהן ⭐ 4.8</option></select></div>
+      <div class="fgroup"><label class="flabel">תאריך</label><input class="input" type="date" value="2026-03-22"/></div>
+      <div class="fgroup"><label class="flabel">שעה</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+          <button class="btn btn-outline btn-sm">10:00</button><button class="btn btn-gold btn-sm">14:00 ✓</button><button class="btn btn-outline btn-sm">17:00</button>
+        </div>
+      </div>
+      <button class="btn btn-gold" style="width:100%;margin-top:8px;">אשרי תור</button>
+    </div>
+    <div class="box"><div class="box-title">התורים הקרובים</div>
+      <div class="hist-item"><div class="hist-date">22 מרץ</div><div class="hist-content"><div class="hist-title">מניקור ג'ל</div><div class="hist-detail">14:00 · יעל לוי · ₪220</div></div><span class="badge gold">ממתין</span></div>
+      <div class="hist-item"><div class="hist-date">5 אפר'</div><div class="hist-content"><div class="hist-title">פדיקור</div><div class="hist-detail">12:00 · שירה כהן · ₪190</div></div><span class="badge blue">תור</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-c-history">
+  <div class="ptitle">היסטוריית ציפורניים 💅</div><div class="psub">כל הטיפולים שלך</div>
+  <div class="catalog-grid">
+    <div class="cat-item"><div class="cat-img" style="background:linear-gradient(135deg,#c9a96e22,#c9a96e44)">💅</div><div class="cat-label">8 מרץ · מניקור<br><span style="color:var(--muted)">OPI Bubble Bath</span></div></div>
+    <div class="cat-item"><div class="cat-img" style="background:linear-gradient(135deg,#d4879f22,#d4879f44)">✨</div><div class="cat-label">18 ינו' · עיצוב זהב</div></div>
+    <div class="cat-item"><div class="cat-img" style="background:linear-gradient(135deg,#7ea8cb22,#7ea8cb44)">💙</div><div class="cat-label">4 דצמ' · כחול חורף</div></div>
+    <div class="cat-item"><div class="cat-img" style="background:linear-gradient(135deg,#e07878,#e0787822)">❌</div><div class="cat-label">10 אוק' · <span style="color:var(--red);font-size:10px;">⚠️ לא לחזור על הבסיס</span></div></div>
+  </div>
+</div>
+
+<div class="page" id="page-c-points">
+  <div class="ptitle">הנקודות שלי</div>
+  <div class="g2">
+    <div class="box" style="text-align:center;">
+      <div class="points-circle"><div class="points-num">1,240</div><div class="points-lbl">נקודות</div></div>
+      <div style="font-size:13px;color:var(--muted2);margin-bottom:16px;">= <span style="color:var(--gold)">₪62</span></div>
+      <button class="btn btn-gold btn-sm">מימוש</button>
+    </div>
+    <div class="box"><div class="box-title">איך מרוויחים</div><div class="bdown">
+      <div class="bdown-row"><div class="bdown-lbl">כל ביקור</div><div class="bdown-val">+5% מהסכום</div></div>
+      <div class="bdown-row"><div class="bdown-lbl">יום הולדת</div><div class="bdown-val">+100 נקודות 🎂</div></div>
+      <div class="bdown-row"><div class="bdown-lbl">הפניית חברה</div><div class="bdown-val">+150 נקודות</div></div>
+    </div></div>
+  </div>
+</div>
+
+<div class="page" id="page-c-ref">
+  <div class="ptitle">חברה מביאה חברה 🎁</div>
+  <div class="box" style="max-width:480px;"><div class="box-title">הקוד שלך</div>
+    <div class="ref-code"><div class="ref-val">MICHAL26</div><div class="ref-copy">לחצי להעתקה</div></div>
+    <div class="bdown">
+      <div class="bdown-row"><div class="bdown-lbl">את תקבלי</div><div class="bdown-val" style="color:var(--gold)">+150 נקודות</div></div>
+      <div class="bdown-row"><div class="bdown-lbl">החברה תקבל</div><div class="bdown-val" style="color:var(--rose)">-10% בביקור ראשון</div></div>
+    </div>
+    <button class="btn btn-gold" style="width:100%;margin-top:12px;">📲 שתפי</button>
+  </div>
+</div>
+
+<div class="page" id="page-c-shop">
+  <div class="ptitle">חנות מיני 🛍️</div>
+  <div class="shop-grid">
+    <div class="shop-card"><div class="shop-emoji">💧</div><div class="shop-name">שמן קוטיקולה OPI</div><div class="shop-price">₪45</div><div class="shop-pts">900 נקודות</div><button class="btn btn-gold btn-sm" style="margin-top:8px;width:100%">לסל</button></div>
+    <div class="shop-card"><div class="shop-emoji">🧴</div><div class="shop-name">קרם ידיים Ahava</div><div class="shop-price">₪65</div><div class="shop-pts">1,300 נקודות</div><button class="btn btn-gold btn-sm" style="margin-top:8px;width:100%">לסל</button></div>
+    <div class="shop-card"><div class="shop-emoji">🎁</div><div class="shop-name">שובר מתנה</div><div class="shop-price">מ-₪100</div><div class="shop-pts">לחברה</div><button class="btn btn-gold btn-sm" style="margin-top:8px;width:100%">קני</button></div>
+    <div class="shop-card"><div class="shop-emoji">💅</div><div class="shop-name">סט פצירות</div><div class="shop-price">₪85</div><div class="shop-pts">1,700 נקודות</div><button class="btn btn-gold btn-sm" style="margin-top:8px;width:100%">לסל</button></div>
+    <div class="shop-card"><div class="shop-emoji">✨</div><div class="shop-name">טופ קוט לבית</div><div class="shop-price">₪38</div><div class="shop-pts">760 נקודות</div><button class="btn btn-gold btn-sm" style="margin-top:8px;width:100%">לסל</button></div>
+    <div class="shop-card"><div class="shop-emoji">💊</div><div class="shop-name">ביוטין לציפורניים</div><div class="shop-price">₪89</div><div class="shop-pts">1,780 נקודות</div><button class="btn btn-gold btn-sm" style="margin-top:8px;width:100%">לסל</button></div>
+  </div>
+</div>
+
+<div class="page" id="page-c-catalog">
+  <div class="ptitle">קטלוג עיצובים 📷</div>
+  <div style="display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;">
+    <button class="btn btn-gold btn-sm">הכל</button><button class="btn btn-outline btn-sm">מינימליסטי</button><button class="btn btn-outline btn-sm">צרפתי</button><button class="btn btn-outline btn-sm">עיצוב</button>
+  </div>
+  <div class="catalog-grid">
+    <div class="cat-item"><div class="cat-img" style="background:linear-gradient(135deg,#f0e0c8,#e8d5a8)">🌟</div><div class="cat-label">מינימליזם זהב<br><span style="color:var(--muted)">יעל ל.</span></div></div>
+    <div class="cat-item"><div class="cat-img" style="background:linear-gradient(135deg,#E8B4B8,#f0c8d0)">🌸</div><div class="cat-label">ניוד אביב<br><span style="color:var(--muted)">שירה כ.</span></div></div>
+    <div class="cat-item"><div class="cat-img" style="background:linear-gradient(135deg,#c8d0e8,#b0c0d8)">❄️</div><div class="cat-label">כרום וקרח<br><span style="color:var(--muted)">מיה א.</span></div></div>
+    <div class="cat-item"><div class="cat-img" style="background:linear-gradient(135deg,#2a1a1a,#4a2a2a)">🖤</div><div class="cat-label">שיק שחור<br><span style="color:var(--muted)">נועה ב.</span></div></div>
+    <div class="cat-item"><div class="cat-img" style="background:linear-gradient(135deg,#d4a8e8,#c090d0)">💜</div><div class="cat-label">לבנדר<br><span style="color:var(--muted)">יעל ל.</span></div></div>
+    <div class="cat-item"><div class="cat-img" style="background:linear-gradient(135deg,#f8e8e8,#f0d0d8)">🤍</div><div class="cat-label">צרפתי חלבי<br><span style="color:var(--muted)">נועה ב.</span></div></div>
+  </div>
+</div>
+
+<div class="page" id="page-c-season">
+  <div class="ptitle">יועצת עונתית 🌸</div><div class="psub">טרנדים של מרץ 2026</div>
+  <div class="g2">
+    <div class="box"><div class="box-title">5 הצבעים הפופולריים</div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px;">
+        <div style="text-align:center;"><div class="scolor" style="background:#E8B4B8;width:44px;height:44px;margin:0 auto 5px;"></div><div style="font-size:10px;color:var(--muted)">ורוד עפרוני</div></div>
+        <div style="text-align:center;"><div class="scolor" style="background:#C5A880;width:44px;height:44px;margin:0 auto 5px;"></div><div style="font-size:10px;color:var(--muted)">קרמל</div></div>
+        <div style="text-align:center;"><div class="scolor" style="background:#B8CEB8;width:44px;height:44px;margin:0 auto 5px;"></div><div style="font-size:10px;color:var(--muted)">מרווה</div></div>
+        <div style="text-align:center;"><div class="scolor" style="background:#D4A5C9;width:44px;height:44px;margin:0 auto 5px;"></div><div style="font-size:10px;color:var(--muted)">לבנדר</div></div>
+        <div style="text-align:center;"><div class="scolor" style="background:#F0E0C8;width:44px;height:44px;margin:0 auto 5px;"></div><div style="font-size:10px;color:var(--muted)">וניל</div></div>
+      </div>
+      <button class="btn btn-gold btn-sm">קבעי עם הטרנד הזה</button>
+    </div>
+    <div class="box"><div class="box-title">💅 טרנד העונה — כרום + ניוד</div>
+      <div class="cat-item">
+        <div class="cat-img" style="background:linear-gradient(135deg,#f0e0c8,#e8e0f0,#c8d8f0);height:120px;font-size:46px;">✨</div>
+        <div class="cat-label" style="font-size:12px;padding:12px;">כרום חלבי על ניוד — ההיט של מרץ. <span style="color:var(--gold)">+100 נקודות בונוס</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-c-ai">
+  <div class="ptitle">אסיסטנט AI 🤖</div>
+  <div class="box" style="max-width:560px;">
+    <div class="ai-chat-area">
+      <div class="ai-msg">שלום מיכל! שאלי כל שאלה על ציפורניים — אפשר גם לצרף תמונה!</div>
+      <div class="ai-msg user">הייתה התקלפות אחרי שבוע — למה?</div>
+      <div class="ai-msg">סיבות נפוצות: בסיס לא מתאים, מגע עם חומרים ללא כפפות, פולימריזציה לא שלמה. המניקוריסטית כבר החליפה לך ל-Kodi Rubber Pink שאמור לעזור. אם חוזר — צלמי ושלחי 🩷</div>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+      <button class="btn btn-outline btn-sm">📷 צרפי תמונה</button>
+      <button class="btn btn-outline btn-sm">למה התקלפות?</button>
+    </div>
+    <div class="chat-input-row"><input class="chat-input" placeholder="כתבי שאלה..."><button class="chat-send">←</button></div>
+  </div>
+</div>
+
+<div class="page" id="page-c-calendar">
+  <div class="ptitle">היומן שלי 🗓️</div>
+  <div class="g2">
+    <div class="box">
+      <div class="cal-header">
+        <button class="btn btn-outline btn-sm">▶</button>
+        <div class="cal-month">מרץ 2026</div>
+        <button class="btn btn-outline btn-sm">◀</button>
+      </div>
+      <div class="cal-grid">
+        <div class="cal-day-name">א'</div><div class="cal-day-name">ב'</div><div class="cal-day-name">ג'</div><div class="cal-day-name">ד'</div><div class="cal-day-name">ה'</div><div class="cal-day-name">ו'</div><div class="cal-day-name">ש'</div>
+        <div class="cal-day today">8</div><div class="cal-day">9</div><div class="cal-day">10</div><div class="cal-day">11</div><div class="cal-day">12</div><div class="cal-day has-event">13</div><div class="cal-day">14</div>
+        <div class="cal-day">15</div><div class="cal-day">16</div><div class="cal-day">17</div><div class="cal-day">18</div><div class="cal-day">19</div><div class="cal-day">20</div><div class="cal-day">21</div>
+        <div class="cal-day appt-day">22</div><div class="cal-day">23</div><div class="cal-day has-event">24</div><div class="cal-day">25</div><div class="cal-day">26</div><div class="cal-day">27</div><div class="cal-day">28</div>
+      </div>
+    </div>
+    <div class="box"><div class="box-title">אירועים</div>
+      <div class="hist-item"><div class="hist-date" style="color:var(--gold)">22 מרץ</div><div class="hist-content"><div class="hist-title">💅 מניקור — די מארה מוך</div><div class="hist-detail">14:00 · יעל לוי</div></div></div>
+      <div class="hist-item"><div class="hist-date" style="color:var(--rose)">24 מרץ</div><div class="hist-content"><div class="hist-title">🎂 יום הולדת של שרה!</div><div class="hist-detail">תזכורת 3 ימים מראש</div></div></div>
+      <div class="hist-item"><div class="hist-date">13 מרץ</div><div class="hist-content"><div class="hist-title">🎉 אירוע משפחתי</div><div class="hist-detail">לרענן ציפורניים לפני!</div></div></div>
+      <button class="btn btn-outline btn-sm" style="margin-top:12px;">+ הוספת אירוע</button>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-approvals">
+  <div class="ptitle">ניהול מניקוריסטיות 🔐</div>
+  <div class="psub">צרי קודי כניסה חד-פעמיים ושלחי למניקוריסטיות חדשות</div>
+  <div class="box" style="margin-bottom:18px;border:1px solid var(--gold3);">
+    <div class="box-title">🔑 צרי קוד כניסה חדש</div>
+    <div style="font-size:13px;color:var(--muted2);margin-bottom:16px;line-height:1.7;">
+      לכל מניקוריסטית חדשה צרי קוד חד-פעמי. הקוד תקף לשימוש אחד בלבד — אחרי שנוצל הוא פג תוקף אוטומטית.
+    </div>
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+      <div id="generatedCode" style="font-family:'Frank Ruhl Libre',serif;font-size:22px;color:var(--gold);letter-spacing:4px;background:var(--s3);border:1px dashed var(--gold3);border-radius:10px;padding:12px 20px;direction:ltr;">SALON-006</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button class="btn btn-gold btn-sm" onclick="generateCode()">⚡ צרי קוד חדש</button>
+        <button class="btn btn-outline btn-sm" onclick="copyCode()">📋 העתקי קוד</button>
+      </div>
+    </div>
+    <div id="codeCopied" style="font-size:11px;color:var(--green);margin-top:8px;display:none;">✓ קוד הועתק! שלחי ל-WhatsApp או SMS</div>
+  </div>
+  <div class="box" style="margin-bottom:18px;">
+    <div class="box-title">ממתינות לאישור <span id="pendingCount" style="color:var(--rose)">1 בקשה</span></div>
+    <div id="approvalsList">
+      <div class="approve-item" id="approve-item-1">
+        <div class="mini-ava" style="background:linear-gradient(135deg,#7ecba8,#4a9a78)">דל</div>
+        <div class="approve-info">
+          <div class="approve-name">דנה לוינסון</div>
+          <div class="approve-phone">+972 52-334-5678</div>
+          <div class="approve-time">בקשה לפני 5 דקות</div>
+        </div>
+        <div class="approve-actions">
+          <button class="btn-approve" onclick="approveUser('approve-item-1')">✓ אשרי</button>
+          <button class="btn-deny" onclick="denyUser('approve-item-1')">✕ דחי</button>
+        </div>
+      </div>
+    </div>
+    <div id="noApprovals" style="display:none;text-align:center;padding:24px;color:var(--muted);font-size:13px;">
+      ✓ אין בקשות ממתינות
+    </div>
+  </div>
+  <div class="box">
+    <div class="box-title">מניקוריסטיות פעילות</div>
+    <table class="tbl">
+      <tr><th>שם</th><th>טלפון</th><th>תאריך הצטרפות</th><th>פעולה</th></tr>
+      <tr>
+        <td><div class="arow"><div class="mini-ava" style="background:linear-gradient(135deg,#c9a96e,#a07840)">יל</div>יעל לוי</div></td>
+        <td style="direction:ltr;text-align:right;">+972 50-111-2233</td>
+        <td>ינואר 2025</td>
+        <td><button class="btn-deny btn-sm">הסר גישה</button></td>
+      </tr>
+      <tr>
+        <td><div class="arow"><div class="mini-ava" style="background:linear-gradient(135deg,#d4879f,#c4637e)">שכ</div>שירה כהן</div></td>
+        <td style="direction:ltr;text-align:right;">+972 54-222-3344</td>
+        <td>מרץ 2025</td>
+        <td><button class="btn-deny btn-sm">הסר גישה</button></td>
+      </tr>
+      <tr>
+        <td><div class="arow"><div class="mini-ava" style="background:linear-gradient(135deg,#7ea8cb,#4a7aab)">מא</div>מיה אברהם</div></td>
+        <td style="direction:ltr;text-align:right;">+972 53-333-4455</td>
+        <td>יוני 2025</td>
+        <td><button class="btn-deny btn-sm">הסר גישה</button></td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+</div><!-- /content -->
+</div><!-- /layout -->
+</div><!-- /main-app -->
+
+<script>
+// ===================== DEMO CREDENTIALS =====================
+const DEMO_OTP       = '1234';       // SMS code
+const MASTER_CODE    = 'SALON-001';  // invite code for masters
+const OWNER_PIN      = '7777';       // owner secret PIN
+
+// ===================== PHONE =====================
+let authPhone = '';
+let timerInterval = null;
+
+function handlePhone(el) {
+  el.value = el.value.replace(/\D/g,'').slice(0,10);
+  document.getElementById('sendSmsBtn').disabled = el.value.length < 9;
+}
+
+function sendSms() {
+  authPhone = document.getElementById('phoneInput').value.replace(/\D/g,'');
+  const fmt = authPhone.replace(/(\d{2,3})(\d{3})(\d{4})/,'$1-$2-$3');
+  document.getElementById('smsSubText').innerHTML =
+    'שלחנו 4 ספרות למספר<br><strong style="color:var(--gold2);direction:ltr;display:inline-block">+972 '+fmt+'</strong>';
+  goToStep('otp');
+  startTimer();
+  setTimeout(()=>document.getElementById('otp1').focus(),300);
+}
+
+// ===================== OTP =====================
+function otpMove(el,prevId,nextId){
+  el.value=el.value.replace(/\D/g,'').slice(-1);
+  el.classList.toggle('filled',el.value!=='');
+  if(el.value&&nextId) document.getElementById(nextId).focus();
+  checkOtp();
+}
+function otpBack(e,el,prevId){if(e.key==='Backspace'&&!el.value&&prevId)document.getElementById(prevId).focus();}
+function checkOtp(){
+  const code=['otp1','otp2','otp3','otp4'].map(id=>document.getElementById(id).value).join('');
+  document.getElementById('verifyBtn').disabled=code.length<4;
+}
+
+function verifyOtp(){
+  const code=['otp1','otp2','otp3','otp4'].map(id=>document.getElementById(id).value).join('');
+  if(code===DEMO_OTP){
+    clearInterval(timerInterval);
+    // Default → CLIENT (all verified phones enter as clients)
+    // Owner and master use their own dedicated flows
+    goToStep('client');
+  } else {
+    wrongCode('otpWrap',['otp1','otp2','otp3','otp4'],'verifyBtn');
+  }
+}
+
+function backToPhone(){
+  clearInterval(timerInterval);
+  resetOtp();
+  goToStep('phone');
+}
+function resetOtp(){
+  ['otp1','otp2','otp3','otp4'].forEach(id=>{
+    const el=document.getElementById(id);
+    el.value='';el.classList.remove('filled');
+    el.style.borderColor='';el.style.background='';
+  });
+  document.getElementById('verifyBtn').disabled=true;
+}
+
+function startTimer(){
+  let s=59;
+  clearInterval(timerInterval);
+  const el=document.getElementById('otpTimer');
+  el.innerHTML='שלח שוב בעוד <span id="timerCount">'+s+'</span> שניות';
+  timerInterval=setInterval(()=>{
+    s--;
+    const tc=document.getElementById('timerCount');
+    if(tc)tc.textContent=s;
+    if(s<=0){clearInterval(timerInterval);el.innerHTML='<a onclick="resendOtp()" style="color:var(--gold);cursor:pointer;">שלח שוב</a>';}
+  },1000);
+}
+function resendOtp(){resetOtp();startTimer();document.getElementById('otp1').focus();}
+
+// ===================== MASTER CODE =====================
+// קודים חד-פעמיים שהבעלת יוצרת ומחלקת לכל מניקוריסטית
+const MASTER_CODES = ['SALON-001','SALON-002','SALON-003','SALON-004','SALON-005'];
+const usedCodes = new Set(); // בשרת אמיתי — נשמר ב-DB
+
+function verifyMasterCode(){
+  const val = document.getElementById('masterCode').value.trim().toUpperCase();
+  const err = document.getElementById('masterCodeError');
+  const btn = document.getElementById('masterVerifyBtn');
+
+  if(!val){ return; }
+
+  if(usedCodes.has(val)){
+    err.textContent = 'קוד זה כבר נוצל — בקשי קוד חדש מהבעלת';
+    err.style.display='block';
+    return;
+  }
+  if(MASTER_CODES.includes(val)){
+    err.style.display='none';
+    usedCodes.add(val); // הקוד נוצל — לא ניתן לשימוש חוזר
+    btn.textContent = '✓ נכנסת!';
+    btn.style.background = 'var(--green)';
+    btn.disabled = true;
+    setTimeout(()=>{ enterApp('master'); }, 700);
+  } else {
+    err.textContent = 'קוד שגוי — פני לבעלת הסלון';
+    err.style.display='block';
+    document.getElementById('masterCode').style.borderColor='var(--red)';
+    setTimeout(()=>{
+      document.getElementById('masterCode').style.borderColor='';
+      err.style.display='none';
+    },2000);
+  }
+}
+
+// ===================== OWNER PIN =====================
+function pinMove(el,prevId,nextId){
+  el.value=el.value.replace(/\D/g,'').slice(-1);
+  el.classList.toggle('filled',el.value!=='');
+  if(el.value&&nextId)document.getElementById(nextId).focus();
+  checkPin();
+}
+function pinBack(e,el,prevId){if(e.key==='Backspace'&&!el.value&&prevId)document.getElementById(prevId).focus();}
+function checkPin(){
+  const code=['pin1','pin2','pin3','pin4'].map(id=>document.getElementById(id).value).join('');
+  document.getElementById('pinVerifyBtn').disabled=code.length<4;
+}
+function verifyPin(){
+  const code=['pin1','pin2','pin3','pin4'].map(id=>document.getElementById(id).value).join('');
+  if(code===OWNER_PIN){
+    document.getElementById('pinError').style.display='none';
+    enterApp('owner');
+  } else {
+    wrongCode('pinWrap',['pin1','pin2','pin3','pin4'],'pinVerifyBtn');
+    document.getElementById('pinError').style.display='block';
+    setTimeout(()=>document.getElementById('pinError').style.display='none',2000);
+  }
+}
+
+function goBackFromOwner(){
+  ['pin1','pin2','pin3','pin4'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el){el.value='';el.classList.remove('filled');el.style.borderColor='';el.style.background='';}
+  });
+  document.getElementById('pinVerifyBtn').disabled=true;
+  document.getElementById('pinError').style.display='none';
+  goToStep('phone');
+}
+
+// ===================== STEP NAVIGATION =====================
+function goToStep(step){
+  // hide all
+  document.querySelectorAll('.auth-step').forEach(s=>s.classList.remove('active'));
+  document.getElementById('role-hint').style.display='none';
+
+  const stepMap={
+    'phone':   {id:'auth-step1',   dot:1, hint:true},
+    'otp':     {id:'auth-step2',   dot:2, hint:true},
+    'client':  {id:'auth-step3-client', dot:3},
+    'master':  {id:'auth-step3-master', dot:3},
+    'owner':   {id:'auth-step3-owner',  dot:3},
+  };
+  const s=stepMap[step];
+  if(!s)return;
+  document.getElementById(s.id).classList.add('active');
+  if(s.hint)document.getElementById('role-hint').style.display='block';
+
+  // dots
+  for(let i=1;i<=3;i++){
+    const d=document.getElementById('dot'+i);
+    d.classList.remove('active','done');
+    if(i<s.dot)d.classList.add('done');
+    else if(i===s.dot)d.classList.add('active');
+  }
+}
+
+// ===================== ENTER APP =====================
+function enterApp(role){
+  document.getElementById('auth-screen').classList.add('fade-out');
+  setTimeout(()=>{
+    document.getElementById('auth-screen').style.display='none';
+    document.getElementById('main-app').style.display='block';
+    loadRole(role);
+  },480);
+}
+
+function loadRole(role){
+  // Sidebar
+  document.querySelectorAll('.sidebar-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('sb-'+role).classList.add('active');
+  // Default page
+  const defaults={owner:'dashboard',master:'m-schedule',client:'c-home'};
+  showPageById(defaults[role]);
+  // Topbar role pill
+  const pill=document.getElementById('rolePill');
+  pill.className='current-role-pill '+role;
+  const labels={owner:'👑 בעלת הסלון',master:'✨ מניקוריסטית',client:'💅 לקוחה'};
+  document.getElementById('rolePillText').textContent=labels[role];
+  const avas={owner:'בס',master:'יל',client:'מד'};
+  document.getElementById('topAva').textContent=avas[role];
+}
+
+function approveUser(itemId){
+  const item=document.getElementById(itemId);
+  if(!item)return;
+  item.style.opacity='0';item.style.transform='translateX(20px)';item.style.transition='all .3s';
+  setTimeout(()=>{
+    item.remove();
+    const list=document.getElementById('approvalsList');
+    const badge=document.getElementById('approvalBadge');
+    const countEl=document.getElementById('pendingCount');
+    if(list.children.length===0){
+      document.getElementById('noApprovals').style.display='block';
+      if(badge)badge.style.display='none';
+      if(countEl)countEl.textContent='אין בקשות';
+    } else {
+      const n=list.children.length;
+      if(badge)badge.textContent=n;
+      if(countEl)countEl.textContent=n+' בקשות';
+    }
+  },300);
+}
+function denyUser(itemId){
+  approveUser(itemId); // same animation, just remove
+}
+
+function logout(){
+  document.getElementById('main-app').style.display='none';
+  document.getElementById('pending-screen').style.display='none';
+  const auth=document.getElementById('auth-screen');
+  auth.style.display='flex';
+  auth.classList.remove('fade-out');
+  // Reset
+  document.getElementById('phoneInput').value='';
+  document.getElementById('sendSmsBtn').disabled=true;
+  resetOtp();
+  ['pin1','pin2','pin3','pin4','masterCode'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el){el.value='';el.classList.remove('filled');}
+  });
+  goToStep('phone');
+}
+
+function showPage(role,pageId,el){
+  const sb=document.getElementById('sb-'+role);
+  sb.querySelectorAll('.sitem').forEach(i=>i.classList.remove('active'));
+  if(el)el.classList.add('active');
+  showPageById(pageId);
+}
+function showPageById(pageId){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const p=document.getElementById('page-'+pageId);
+  if(p)p.classList.add('active');
+}
+function generateCode(){
+  const num = Math.floor(Math.random()*900)+100;
+  const code = 'SALON-' + String(num).padStart(3,'0');
+  document.getElementById('generatedCode').textContent = code;
+  document.getElementById('codeCopied').style.display='none';
+}
+function copyCode(){
+  const code = document.getElementById('generatedCode').textContent;
+  navigator.clipboard.writeText(code).catch(()=>{});
+  const el = document.getElementById('codeCopied');
+  el.style.display='block';
+  setTimeout(()=>el.style.display='none', 3000);
+}
+
+function wrongCode(wrapId,ids,btnId){
+  const wrap=document.getElementById(wrapId);
+  wrap.classList.add('shake');
+  setTimeout(()=>wrap.classList.remove('shake'),400);
+  ids.forEach(id=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    el.style.borderColor='var(--red)';el.style.background='rgba(224,120,120,.07)';
+  });
+  setTimeout(()=>{
+    ids.forEach(id=>{
+      const el=document.getElementById(id);
+      if(!el)return;
+      el.style.borderColor='';el.style.background='';el.value='';el.classList.remove('filled');
+    });
+    if(btnId)document.getElementById(btnId).disabled=true;
+    if(ids[0])document.getElementById(ids[0]).focus();
+  },900);
+}
+</script>
+
+</body>
+</html>
