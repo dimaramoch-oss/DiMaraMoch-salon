@@ -5,18 +5,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>די מארה מוך</title>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600&family=Frank+Ruhl+Libre:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&family=Frank+Ruhl+Libre:wght@300;400&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg:#080709;--s1:#100e13;--s2:#171420;--s3:#1f1b2b;
-  --gold:#c9a96e;--gold2:#e8d5a8;--gold3:#a07840;
-  --rose:#d4879f;--rose2:#f0b8ce;
-  --text:#ede8f5;--muted:#6e6480;--muted2:#9488a8;
-  --border:#231f2e;--border2:#2e2840;
-  --green:#7ecba8;--red:#e07878;--blue:#7ea8cb;
+  --bg:#faf8f5;--s1:#ffffff;--s2:#f5f2ee;--s3:#ede9e3;
+  --gold:#9a7a4a;--gold2:#6b5332;--gold3:#c4a882;
+  --rose:#b8788a;--rose2:#d4a0b0;
+  --text:#2a2118;--muted:#9a8e82;--muted2:#6e6258;
+  --border:#e8e2d8;--border2:#d4ccbf;
+  --green:#5a9478;--red:#c06060;--blue:#6a8aaa;
 }
 *{margin:0;padding:0;box-sizing:border-box;}
-body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;direction:rtl;}
+body{font-family:'Jost',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;direction:rtl;}
 
 /* =================== AUTH SCREEN =================== */
 #auth-screen{
@@ -37,7 +37,7 @@ border:1px solid var(–border2);border-radius:24px;
 padding:44px 40px;position:relative;overflow:hidden;z-index:1;
 }
 .auth-logo{
-font-family:‘Frank Ruhl Libre’,serif;font-size:32px;font-weight:300;
+font-family:‘Cormorant Garamond’,serif;font-size:38px;font-weight:300;
 letter-spacing:3px;color:var(–gold);text-align:center;margin-bottom:4px;
 }
 .auth-logo em{color:var(–rose);font-style:normal;}
@@ -443,6 +443,531 @@ padding:14px 0;border-bottom:1px solid var(–border);
 .btn-approve:hover{opacity:.85;}
 .btn-deny{padding:6px 14px;border-radius:20px;border:1px solid var(–border2);cursor:pointer;font-family:‘Heebo’,sans-serif;font-size:12px;background:transparent;color:var(–muted);transition:all .2s;}
 .btn-deny:hover{border-color:var(–red);color:var(–red);}
+
+/* ===== COLLAPSIBLE SIDEBAR ===== */
+.sidebar {
+transition: width .3s cubic-bezier(.4,0,.2,1);
+overflow: hidden;
+}
+.sidebar.collapsed {
+width: 0 !important;
+padding: 0 !important;
+}
+.sidebar-toggle {
+width: 36px; height: 36px;
+border-radius: 10px;
+border: 1px solid var(–border);
+background: var(–s2);
+cursor: pointer;
+display: flex; align-items: center; justify-content: center;
+font-size: 16px;
+transition: all .2s;
+flex-shrink: 0;
+}
+.sidebar-toggle:hover { background: var(–s3); border-color: var(–gold3); }
+
+/* ===== NEW BOOKING WIZARD ===== */
+.book-wizard { display: flex; flex-direction: column; gap: 0; }
+.book-step-header {
+display: flex; align-items: center; gap: 14px;
+padding: 18px 22px;
+cursor: pointer;
+border-bottom: 1px solid var(–border);
+transition: background .2s;
+}
+.book-step-header:hover { background: var(–s2); }
+.book-step-num {
+width: 32px; height: 32px; border-radius: 50%;
+background: var(–border); color: var(–muted);
+display: flex; align-items: center; justify-content: center;
+font-size: 13px; font-weight: 600; flex-shrink: 0;
+transition: all .3s;
+}
+.book-step-num.active { background: var(–gold); color: white; }
+.book-step-num.done { background: var(–green); color: white; }
+.book-step-title { font-size: 14px; color: var(–text); font-weight: 500; }
+.book-step-subtitle { font-size: 12px; color: var(–muted); margin-top: 2px; }
+.book-step-body { display: none; padding: 22px; border-bottom: 1px solid var(–border); background: var(–s2); }
+.book-step-body.open { display: block; }
+
+/* Service cards */
+.service-cards { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+.service-card {
+border: 1.5px solid var(–border);
+border-radius: 14px; padding: 18px 14px;
+cursor: pointer; background: white;
+text-align: center; transition: all .2s;
+}
+.service-card:hover { border-color: var(–gold3); transform: translateY(-2px); box-shadow: 0 4px 20px rgba(154,122,74,.1); }
+.service-card.selected { border-color: var(–gold); background: rgba(154,122,74,.05); box-shadow: 0 0 0 3px rgba(154,122,74,.1); }
+.service-card-icon { font-size: 28px; margin-bottom: 8px; }
+.service-card-name { font-size: 13px; font-weight: 500; color: var(–text); margin-bottom: 4px; }
+.service-card-duration { font-size: 11px; color: var(–muted); margin-bottom: 8px; }
+.service-card-price { font-family: ‘Cormorant Garamond’,serif; font-size: 20px; color: var(–gold2); }
+
+/* Master cards */
+.master-cards { display: grid; grid-template-columns: repeat(2,1fr); gap: 12px; }
+.master-card {
+border: 1.5px solid var(–border); border-radius: 14px;
+padding: 16px; cursor: pointer; background: white;
+display: flex; align-items: center; gap: 12px;
+transition: all .2s;
+}
+.master-card:hover { border-color: var(–gold3); transform: translateY(-1px); }
+.master-card.selected { border-color: var(–gold); background: rgba(154,122,74,.04); }
+.master-card-info { flex: 1; }
+.master-card-name { font-size: 13px; font-weight: 500; color: var(–text); }
+.master-card-rating { font-size: 11px; color: var(–muted); margin-top: 2px; }
+.master-card-avail { font-size: 11px; color: var(–green); margin-top: 3px; }
+
+/* Date strip */
+.date-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.date-chip {
+flex-shrink: 0; display: flex; flex-direction: column;
+align-items: center; padding: 10px 16px;
+border: 1.5px solid var(–border); border-radius: 12px;
+cursor: pointer; background: white; transition: all .2s;
+min-width: 58px;
+}
+.date-chip:hover { border-color: var(–gold3); }
+.date-chip.selected { border-color: var(–gold); background: rgba(154,122,74,.06); }
+.date-chip.today .date-chip-day { color: var(–gold2); font-weight: 600; }
+.date-chip-weekday { font-size: 10px; color: var(–muted); margin-bottom: 4px; }
+.date-chip-day { font-size: 18px; font-family: ‘Cormorant Garamond’,serif; color: var(–text); }
+.date-chip-month { font-size: 10px; color: var(–muted); margin-top: 2px; }
+
+/* Time slots grid */
+.time-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; }
+.time-slot {
+padding: 10px 0; border: 1.5px solid var(–border);
+border-radius: 10px; text-align: center;
+font-size: 13px; cursor: pointer; background: white;
+color: var(–text); transition: all .2s;
+}
+.time-slot:hover { border-color: var(–gold3); }
+.time-slot.selected { border-color: var(–gold); background: var(–gold); color: white; font-weight: 500; }
+.time-slot.busy { background: var(–s2); color: var(–muted); cursor: not-allowed; text-decoration: line-through; }
+
+/* Booking summary card */
+.book-summary {
+background: linear-gradient(135deg, rgba(154,122,74,.08), rgba(184,120,138,.06));
+border: 1px solid var(–gold3); border-radius: 16px;
+padding: 22px; margin-top: 16px;
+}
+.book-summary-title { font-family:‘Cormorant Garamond’,serif; font-size:20px; color:var(–gold2); margin-bottom:14px; }
+.book-sum-row { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(–border); font-size:13px; }
+.book-sum-row:last-child { border-bottom:none; }
+.book-sum-label { color:var(–muted); }
+.book-sum-val { color:var(–text); font-weight:500; }
+.book-sum-total { font-family:‘Cormorant Garamond’,serif; font-size:22px; color:var(–gold2); }
+
+/* ===== ENHANCED SUPPLIES ===== */
+.supply-card {
+background: white; border: 1px solid var(–border);
+border-radius: 14px; padding: 18px; margin-bottom: 12px;
+display: flex; align-items: center; gap: 16px;
+transition: box-shadow .2s;
+}
+.supply-card:hover { box-shadow: 0 4px 20px rgba(42,33,24,.06); }
+.supply-card-icon { font-size: 28px; width: 48px; height: 48px; border-radius: 12px; background: var(–s2); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.supply-card-info { flex: 1; }
+.supply-card-name { font-size: 14px; font-weight: 500; color: var(–text); margin-bottom: 4px; }
+.supply-card-brand { font-size: 11px; color: var(–muted); margin-bottom: 10px; }
+.supply-card-bar { height: 5px; background: var(–border); border-radius: 3px; overflow: hidden; margin-bottom: 6px; }
+.supply-card-fill { height: 100%; border-radius: 3px; transition: width .5s ease; }
+.supply-card-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(–muted); }
+.supply-card-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.supply-card-qty { font-family:‘Cormorant Garamond’,serif; font-size: 24px; color: var(–text); }
+.supply-card-unit { font-size: 11px; color: var(–muted); }
+
+/* ===== ENHANCED CLIENT HOME ===== */
+.next-appt-banner {
+background: linear-gradient(135deg, rgba(154,122,74,.12), rgba(184,120,138,.08));
+border: 1px solid var(–gold3); border-radius: 20px;
+padding: 24px 28px; margin-bottom: 20px;
+display: flex; align-items: center; gap: 20px;
+}
+.nab-date { text-align: center; flex-shrink: 0; }
+.nab-day { font-family:‘Cormorant Garamond’,serif; font-size: 48px; color: var(–gold2); line-height: 1; }
+.nab-month { font-size: 12px; color: var(–muted); letter-spacing: 2px; text-transform: uppercase; margin-top: 2px; }
+.nab-divider { width: 1px; height: 60px; background: var(–border2); flex-shrink: 0; }
+.nab-info { flex: 1; }
+.nab-title { font-size: 16px; font-weight: 500; color: var(–text); margin-bottom: 4px; }
+.nab-detail { font-size: 13px; color: var(–muted); margin-bottom: 10px; }
+.nab-countdown { display: inline-flex; align-items: center; gap: 6px; background: white; border: 1px solid var(–border); border-radius: 20px; padding: 5px 12px; font-size: 12px; color: var(–muted2); }
+.nab-actions { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+
+/* ===== ENHANCED STATS ===== */
+.scard {
+position: relative; overflow: hidden;
+transition: transform .2s, box-shadow .2s;
+}
+.scard:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(42,33,24,.08) !important; }
+.scard::before {
+content: ‘’;
+position: absolute; top: 0; right: 0;
+width: 80px; height: 80px;
+border-radius: 50%;
+background: radial-gradient(circle, rgba(154,122,74,.06), transparent);
+transform: translate(20px, -20px);
+}
+
+/* ===== ENHANCED MASTER SCHEDULE ===== */
+.schedule-day-view { display: flex; flex-direction: column; gap: 8px; }
+.schedule-slot {
+display: flex; align-items: center; gap: 14px;
+padding: 14px 18px; border-radius: 14px;
+border: 1px solid var(–border); background: white;
+transition: all .2s; cursor: pointer;
+}
+.schedule-slot:hover { box-shadow: 0 4px 16px rgba(42,33,24,.06); border-color: var(–gold3); }
+.schedule-slot.busy { background: rgba(154,122,74,.04); border-color: rgba(154,122,74,.2); }
+.schedule-slot.empty { border-style: dashed; background: transparent; }
+.schedule-slot.empty:hover { background: rgba(154,122,74,.03); }
+.slot-time { font-family:‘Cormorant Garamond’,serif; font-size: 20px; color: var(–muted); width: 60px; flex-shrink: 0; text-align: center; }
+.slot-divider { width: 2px; height: 40px; border-radius: 2px; background: var(–border); flex-shrink: 0; }
+.slot-divider.active { background: var(–gold); }
+.slot-info { flex: 1; }
+.slot-client { font-size: 14px; font-weight: 500; color: var(–text); }
+.slot-service { font-size: 12px; color: var(–muted); margin-top: 2px; }
+.slot-empty-text { font-size: 13px; color: var(–muted); font-style: italic; }
+.slot-right { display: flex; align-items: center; gap: 10px; }
+.slot-price { font-family:‘Cormorant Garamond’,serif; font-size: 18px; color: var(–gold2); }
+
+/* ===== LUXURY OVERRIDES ===== */
+body {
+background: var(–bg);
+background-image:
+radial-gradient(ellipse 80% 50% at 20% 0%, rgba(196,168,130,.08) 0%, transparent 60%),
+radial-gradient(ellipse 60% 40% at 80% 100%, rgba(184,120,138,.06) 0%, transparent 60%);
+}
+
+/* Topbar — refined */
+.topbar {
+background: rgba(255,255,255,.85);
+backdrop-filter: blur(20px);
+-webkit-backdrop-filter: blur(20px);
+border-bottom: 1px solid var(–border);
+box-shadow: 0 1px 20px rgba(42,33,24,.04);
+}
+
+.logo {
+font-family:‘Cormorant Garamond’,serif;
+font-size:26px;
+font-weight:400;
+letter-spacing:3px;
+color:var(–gold2);
+}
+.logo em { color:var(–rose); font-style:italic; }
+
+/* Sidebar */
+.sidebar {
+background: rgba(255,255,255,.7);
+backdrop-filter: blur(12px);
+border-left: 1px solid var(–border);
+}
+
+.sitem { border-right: 2px solid transparent; color: var(–muted2); }
+.sitem:hover { background: var(–s2); color: var(–text); }
+.sitem.active {
+background: linear-gradient(90deg, rgba(196,168,130,.12), transparent);
+color: var(–gold2);
+border-right-color: var(–gold);
+}
+
+/* Auth box */
+.auth-box {
+background: rgba(255,255,255,.95);
+backdrop-filter: blur(30px);
+border: 1px solid var(–border);
+box-shadow:
+0 4px 60px rgba(42,33,24,.08),
+0 1px 0 rgba(255,255,255,.9) inset;
+}
+
+#auth-screen::before {
+background:
+radial-gradient(ellipse 70% 50% at 90% 90%, rgba(196,168,130,.15), transparent 65%),
+radial-gradient(ellipse 60% 50% at 10% 10%, rgba(184,120,138,.10), transparent 65%);
+}
+
+/* Auth logo */
+.auth-logo {
+font-family:‘Cormorant Garamond’,serif;
+font-size:38px;
+font-weight:300;
+letter-spacing:5px;
+color: var(–gold2);
+}
+.auth-logo em { color:var(–rose); font-style:italic; }
+.auth-tagline { color:var(–muted); letter-spacing:3px; }
+
+/* Auth title */
+.auth-title {
+font-family:‘Cormorant Garamond’,serif;
+font-size:26px;
+font-weight:300;
+color:var(–text);
+}
+
+/* Inputs */
+.phone-wrap, .auth-input, .input {
+background: var(–s2);
+border-color: var(–border);
+color: var(–text);
+}
+.phone-wrap:focus-within, .auth-input:focus, .input:focus {
+border-color: var(–gold);
+background: white;
+box-shadow: 0 0 0 3px rgba(154,122,74,.08);
+}
+.phone-flag, .phone-code { background: var(–s3); border-color: var(–border); }
+.phone-input { color: var(–text); }
+.otp-cell { background: var(–s2); border-color: var(–border); color: var(–gold2); }
+.otp-cell:focus { border-color: var(–gold); box-shadow: 0 0 0 3px rgba(154,122,74,.08); }
+.pin-cell { background: var(–s2); border-color: var(–border); color: var(–text); }
+
+/* Buttons */
+.auth-btn-gold {
+background: linear-gradient(135deg, var(–gold2), var(–gold));
+color: white;
+letter-spacing: 1px;
+font-weight: 400;
+}
+.auth-btn-ghost {
+color: var(–muted);
+border-color: var(–border);
+}
+.auth-btn-ghost:hover { color: var(–text); border-color: var(–muted); background: transparent; }
+
+/* Cards */
+.scard {
+background: white;
+border-color: var(–border);
+box-shadow: 0 2px 20px rgba(42,33,24,.04);
+}
+.sc-val { color: var(–gold2); }
+.sc-label { color: var(–muted); }
+
+/* Box */
+.box {
+background: white;
+border-color: var(–border);
+box-shadow: 0 2px 20px rgba(42,33,24,.04);
+}
+.box-title { color: var(–muted2); }
+
+/* Page title */
+.ptitle {
+font-family:‘Cormorant Garamond’,serif;
+font-size:36px;
+font-weight:300;
+color: var(–gold2);
+letter-spacing:1px;
+}
+.psub { color: var(–muted); }
+
+/* Badges */
+.badge.gold { background: rgba(154,122,74,.1); color: var(–gold2); }
+.badge.green { background: rgba(90,148,120,.1); color: var(–green); }
+.badge.red { background: rgba(192,96,96,.1); color: var(–red); }
+.badge.rose { background: rgba(184,120,138,.12); color: var(–rose); }
+.badge.blue { background: rgba(106,138,170,.12); color: var(–blue); }
+
+/* Progress dots */
+.prog-dot { background: var(–border2); }
+.prog-dot.active { background: var(–gold); }
+.prog-dot.done { background: var(–gold3); }
+
+/* Role badges */
+.role-badge { background: var(–s2); border-color: var(–border); }
+.role-badge-name { color: var(–text); }
+.role-badge-sub { color: var(–muted); }
+.role-badge.client { border-color: rgba(90,148,120,.3); }
+.role-badge.master { border-color: rgba(184,120,138,.3); }
+.role-badge.owner { border-color: rgba(154,122,74,.3); }
+
+/* Chart bars */
+.bar { background: linear-gradient(180deg, var(–gold), var(–gold3)); }
+.bar.rose { background: linear-gradient(180deg, var(–rose), var(–rose2)); }
+.bar.low { background: linear-gradient(180deg, var(–muted), var(–border2)); }
+.bar.high { background: linear-gradient(180deg, var(–green), rgba(90,148,120,.15)); }
+
+/* Table */
+.tbl th { color: var(–muted); border-color: var(–border); }
+.tbl td { border-color: var(–border); }
+.tbl tr:hover td { background: var(–s2); }
+
+/* Chat */
+.msg .msg-bubble { background: var(–s2); color: var(–text); border-radius: 4px 14px 14px 14px; }
+.msg.me .msg-bubble { background: linear-gradient(135deg, var(–gold2), var(–gold)); color: white; }
+.chat-input { background: var(–s2); border-color: var(–border); color: var(–text); }
+.chat-send { background: var(–gold); color: white; }
+
+/* Sidebar panel text */
+.slabel { color: var(–muted); opacity:.8; }
+
+/* Notif */
+.notif { background: var(–s2); border-color: var(–border); }
+.notif-dot { background: var(–rose); }
+.current-role-pill { background: var(–s2); border-color: var(–border); color: var(–muted2); }
+.current-role-pill .dot { background: var(–gold); }
+.current-role-pill.master .dot { background: var(–rose); }
+.current-role-pill.client .dot { background: var(–green); }
+
+/* Logout btn */
+.logout-btn { color: var(–muted); border-color: var(–border); }
+.logout-btn:hover { border-color: var(–red); color: var(–red); }
+
+/* Supply bars */
+.supply-bar.ok { background: var(–green); }
+.supply-bar.warn { background: var(–gold); }
+.supply-bar.low { background: var(–red); }
+.supply-bar-wrap, .lead-bar-wrap { background: var(–border); }
+.lead-bar { background: linear-gradient(90deg, var(–gold2), var(–gold)); }
+
+/* Points circle */
+.points-circle { border-color: var(–gold); }
+.points-num { color: var(–gold2); }
+
+/* Shop cards */
+.shop-card { background: var(–s2); border-color: var(–border); }
+.shop-card:hover { border-color: var(–gold3); }
+.shop-name { color: var(–text); }
+.shop-price { color: var(–gold2); }
+
+/* Catalog */
+.cat-item { background: var(–s2); border-color: var(–border); }
+.cat-label { color: var(–muted2); }
+
+/* Ref code */
+.ref-code { border-color: var(–gold3); }
+.ref-val { color: var(–gold2); }
+
+/* AI */
+.ai-chat-area { background: var(–s2); }
+.ai-msg { background: white; color: var(–text); }
+.ai-msg.user { background: rgba(154,122,74,.08); color: var(–gold2); }
+
+/* Calendar */
+.cal-day { color: var(–muted2); }
+.cal-day.today { background: var(–gold); color: white; }
+.cal-day.appt-day { background: rgba(154,122,74,.12); color: var(–gold2); }
+.cal-day:hover { background: var(–s3); }
+
+/* Invite wrap */
+.invite-wrap { background: var(–s2); border-color: var(–border); }
+.invite-input { color: var(–gold2); }
+
+/* Pending screen */
+#pending-screen { background: var(–bg); }
+.pending-box { background: white; border-color: var(–border); box-shadow: 0 4px 60px rgba(42,33,24,.08); }
+.pending-title { font-family:‘Cormorant Garamond’,serif; color: var(–text); }
+.pending-sub { color: var(–muted); }
+.pending-phone { background: var(–s2); border-color: var(–border); color: var(–muted2); }
+.pending-dot { background: var(–gold); }
+
+/* Forecast bars */
+.fbar { background: linear-gradient(180deg, var(–rose), rgba(184,120,138,.15)); }
+.fbar.low { background: linear-gradient(180deg, var(–red), rgba(192,96,96,.1)); }
+.fbar.high { background: linear-gradient(180deg, var(–green), rgba(90,148,120,.1)); }
+
+/* Appt slots */
+.appt.gold { background: rgba(154,122,74,.1); border-right-color: var(–gold); }
+.appt.rose { background: rgba(184,120,138,.1); border-right-color: var(–rose); }
+.appt.green { background: rgba(90,148,120,.1); border-right-color: var(–green); }
+.appt-name { color: var(–text); }
+.appt-proc { color: var(–muted); }
+
+/* Scrollbar */
+::-webkit-scrollbar-thumb { background: var(–border2); }
+
+/* Bdown */
+.bdown-row { border-color: var(–border); }
+.bdown-lbl { color: var(–muted2); }
+.bdown-val { color: var(–text); }
+.bdown-val.total { color: var(–gold2); }
+
+/* Pill */
+.pill { background: var(–s2); border-color: var(–border); color: var(–muted2); }
+
+/* Btn */
+.btn-gold { background: var(–gold); color: white; }
+.btn-gold:hover { background: var(–gold2); }
+.btn-outline { color: var(–gold2); border-color: var(–gold3); }
+.btn-outline:hover { background: rgba(154,122,74,.08); }
+
+/* Approval */
+.approve-item { border-color: var(–border); }
+.approve-name { color: var(–text); }
+.approve-phone { color: var(–muted); }
+.approve-time { color: var(–muted); }
+.btn-approve { background: var(–green); color: white; }
+.btn-deny { border-color: var(–border); color: var(–muted); }
+.btn-deny:hover { border-color: var(–red); color: var(–red); }
+
+/* Approval badge */
+.approval-badge { background: var(–rose); }
+
+/* Hist */
+.hist-item { border-color: var(–border); }
+.hist-title { color: var(–text); }
+.hist-detail { color: var(–muted2); }
+.hist-date { color: var(–muted); }
+.hist-photo { background: var(–s3); }
+
+/* Sch grid */
+.sch-grid { background: var(–border); }
+.sch-head { background: var(–s2); color: var(–muted2); }
+.sch-time { background: white; color: var(–muted); }
+.sch-cell { background: white; }
+
+/* Lead */
+.lead-row { border-color: var(–border); }
+.lead-name { color: var(–text); }
+.lead-detail { color: var(–muted); }
+.lead-rank { color: var(–muted); }
+.lead-rank.top1 { color: var(–gold); }
+.lead-rank.top2 { color: var(–muted2); }
+.lead-rank.top3 { color: var(–gold3); }
+.lead-val { color: var(–gold2); }
+
+/* Supply */
+.supply-name { color: var(–text); }
+.supply-qty { color: var(–muted2); }
+
+/* Form */
+.fgroup label { color: var(–muted); }
+
+/* Ava */
+.ava { background: linear-gradient(135deg, var(–gold2), var(–rose)); }
+
+/* Luxury entrance animation */
+@keyframes luxuryFadeIn {
+from { opacity:0; transform:translateY(12px); }
+to   { opacity:1; transform:translateY(0); }
+}
+.auth-box { animation: luxuryFadeIn .8s cubic-bezier(.16,1,.3,1) forwards; }
+
+/* Subtle grain texture overlay */
+body::after {
+content:’’;
+position:fixed;
+inset:0;
+pointer-events:none;
+z-index:9999;
+opacity:.025;
+background-image:url(“data:image/svg+xml,%3Csvg viewBox=‘0 0 256 256’ xmlns=‘http://www.w3.org/2000/svg’%3E%3Cfilter id=‘noise’%3E%3CfeTurbulence type=‘fractalNoise’ baseFrequency=‘0.9’ numOctaves=‘4’ stitchTiles=‘stitch’/%3E%3C/filter%3E%3Crect width=‘100%25’ height=‘100%25’ filter=‘url(%23noise)’/%3E%3C/svg%3E”);
+background-repeat:repeat;
+background-size:128px;
+}
+
+/* Refs */
+.ref-copy { color: var(–muted); }
+.season-colors .scolor { border-color: var(–border); }
+
+/* Sch */
+.sch-wrap { overflow-x:auto; }
 </style>
 
 </head>
@@ -578,7 +1103,10 @@ padding:14px 0;border-bottom:1px solid var(–border);
 <div id="main-app" style="display:none;">
 
 <div class="topbar">
-  <div class="logo">די <em>מארה</em> מוך</div>
+  <div style="display:flex;align-items:center;gap:14px;">
+    <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()" title="תפריט">☰</button>
+    <div class="logo">די <em>מארה</em> מוך</div>
+  </div>
   <div class="current-role-pill" id="rolePill">
     <div class="dot"></div>
     <span id="rolePillText">לקוחה</span>
@@ -737,11 +1265,95 @@ padding:14px 0;border-bottom:1px solid var(–border);
 </div>
 
 <div class="page" id="page-supplies">
-  <div class="ptitle">בקרת חומרים</div><div class="psub">מלאי ויתרות</div>
-  <div class="box"><div class="box-title">חומרים</div>
-    <div class="supply-item"><div class="supply-name">בסיס Rubber (Kodi)</div><div class="supply-qty">12 יח'</div><div class="supply-bar-wrap"><div class="supply-bar ok" style="width:80%"></div></div><span class="badge green">תקין</span></div>
-    <div class="supply-item"><div class="supply-name">ג'ל לק (OPI)</div><div class="supply-qty">6 יח'</div><div class="supply-bar-wrap"><div class="supply-bar warn" style="width:40%"></div></div><span class="badge gold">מעט</span></div>
-    <div class="supply-item"><div class="supply-name">טופ קוט ללא דביקות</div><div class="supply-qty">2 יח'</div><div class="supply-bar-wrap"><div class="supply-bar low" style="width:15%"></div></div><span class="badge red">קריטי!</span></div>
+  <div class="ptitle">בקרת חומרים</div>
+  <div class="psub">מלאי עדכני · עדכון אחרון: היום 14:30</div>
+
+  <div class="stats3" style="margin-bottom:20px;">
+    <div class="scard"><div class="sc-icon">📦</div><div class="sc-label">סה"כ פריטים</div><div class="sc-val">24</div></div>
+    <div class="scard" style="border-color:rgba(192,96,96,.3)"><div class="sc-icon">⚠️</div><div class="sc-label">קריטי — מיידי</div><div class="sc-val" style="color:var(--red)">2</div></div>
+    <div class="scard" style="border-color:rgba(154,122,74,.3)"><div class="sc-icon">🛒</div><div class="sc-label">להזמנה בקרוב</div><div class="sc-val" style="color:var(--gold2)">4</div></div>
+  </div>
+
+  <div style="display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;">
+    <button class="btn btn-gold btn-sm">הכל</button>
+    <button class="btn btn-outline btn-sm">קריטי 🔴</button>
+    <button class="btn btn-outline btn-sm">בסיסים</button>
+    <button class="btn btn-outline btn-sm">לקים</button>
+    <button class="btn btn-outline btn-sm">כלים</button>
+    <button class="btn btn-gold btn-sm" style="margin-right:auto;">+ הוסיפי פריט</button>
+  </div>
+
+  <div class="supply-card" style="border-color:rgba(192,96,96,.3)">
+    <div class="supply-card-icon" style="background:rgba(192,96,96,.08)">🔴</div>
+    <div class="supply-card-info">
+      <div class="supply-card-name">טופ קוט ללא דביקות — Kodi</div>
+      <div class="supply-card-brand">Kodi Professional · Top No Wipe</div>
+      <div class="supply-card-bar"><div class="supply-card-fill" style="width:15%;background:var(--red)"></div></div>
+      <div class="supply-card-meta"><span>נשאר: 2 יח'</span><span style="color:var(--red)">מינימום: 10 יח' ⚠️</span></div>
+    </div>
+    <div class="supply-card-right">
+      <div><div class="supply-card-qty">2</div><div class="supply-card-unit">יח'</div></div>
+      <span class="badge red">קריטי!</span>
+      <button class="btn btn-gold btn-sm">הזמיני</button>
+    </div>
+  </div>
+
+  <div class="supply-card" style="border-color:rgba(154,122,74,.3)">
+    <div class="supply-card-icon" style="background:rgba(154,122,74,.08)">🟡</div>
+    <div class="supply-card-info">
+      <div class="supply-card-name">ג'ל לק — OPI GelColor</div>
+      <div class="supply-card-brand">OPI · צבעים מגוונים</div>
+      <div class="supply-card-bar"><div class="supply-card-fill" style="width:40%;background:var(--gold)"></div></div>
+      <div class="supply-card-meta"><span>נשאר: 6 יח'</span><span>מינימום: 12 יח'</span></div>
+    </div>
+    <div class="supply-card-right">
+      <div><div class="supply-card-qty">6</div><div class="supply-card-unit">יח'</div></div>
+      <span class="badge gold">מעט</span>
+      <button class="btn btn-outline btn-sm">הזמיני</button>
+    </div>
+  </div>
+
+  <div class="supply-card">
+    <div class="supply-card-icon" style="background:rgba(90,148,120,.08)">🟢</div>
+    <div class="supply-card-info">
+      <div class="supply-card-name">בסיס Rubber Base — Kodi</div>
+      <div class="supply-card-brand">Kodi Professional · Pink / Beige</div>
+      <div class="supply-card-bar"><div class="supply-card-fill" style="width:80%;background:var(--green)"></div></div>
+      <div class="supply-card-meta"><span>נשאר: 12 יח'</span><span style="color:var(--green)">תקין ✓</span></div>
+    </div>
+    <div class="supply-card-right">
+      <div><div class="supply-card-qty">12</div><div class="supply-card-unit">יח'</div></div>
+      <span class="badge green">תקין</span>
+    </div>
+  </div>
+
+  <div class="supply-card">
+    <div class="supply-card-icon" style="background:rgba(90,148,120,.08)">🟢</div>
+    <div class="supply-card-info">
+      <div class="supply-card-name">מנורת LED/UV — 48W</div>
+      <div class="supply-card-brand">Kodi · תחנות 1-3</div>
+      <div class="supply-card-bar"><div class="supply-card-fill" style="width:100%;background:var(--green)"></div></div>
+      <div class="supply-card-meta"><span>3 מנורות פעילות</span><span style="color:var(--green)">תקין ✓</span></div>
+    </div>
+    <div class="supply-card-right">
+      <div><div class="supply-card-qty">3</div><div class="supply-card-unit">יח'</div></div>
+      <span class="badge green">תקין</span>
+    </div>
+  </div>
+
+  <div class="supply-card">
+    <div class="supply-card-icon" style="background:rgba(154,122,74,.08)">🟡</div>
+    <div class="supply-card-info">
+      <div class="supply-card-name">פצירות — קבוצה 100/180</div>
+      <div class="supply-card-brand">Professional Files · חד-פעמי</div>
+      <div class="supply-card-bar"><div class="supply-card-fill" style="width:35%;background:var(--gold)"></div></div>
+      <div class="supply-card-meta"><span>נשאר: 35 יח'</span><span>מינימום: 50 יח'</span></div>
+    </div>
+    <div class="supply-card-right">
+      <div><div class="supply-card-qty">35</div><div class="supply-card-unit">יח'</div></div>
+      <span class="badge gold">מעט</span>
+      <button class="btn btn-outline btn-sm">הזמיני</button>
+    </div>
   </div>
 </div>
 
@@ -808,16 +1420,88 @@ padding:14px 0;border-bottom:1px solid var(–border);
 <!-- MASTER PAGES -->
 
 <div class="page" id="page-m-schedule">
-  <div class="ptitle">התורים שלי</div><div class="psub">יעל לוי · היום, 8 מרץ</div>
-  <div class="stats3"><div class="scard"><div class="sc-label">לקוחות היום</div><div class="sc-val">5</div></div><div class="scard"><div class="sc-label">הכנסות היום</div><div class="sc-val">₪1,100</div></div><div class="scard"><div class="sc-label">חלונות פנויים</div><div class="sc-val">1</div></div></div>
-  <div class="box"><div class="box-title">לוח זמנים</div><table class="tbl">
-    <tr><th>שעה</th><th>לקוחה</th><th>טיפול</th><th>מחיר</th><th>סטטוס</th></tr>
-    <tr><td>10:00</td><td>מיכל ד.</td><td>מניקור ג'ל</td><td>₪220</td><td><span class="badge green">הסתיים</span></td></tr>
-    <tr><td>12:00</td><td>שרה פ.</td><td>פדיקור</td><td>₪190</td><td><span class="badge green">הסתיים</span></td></tr>
-    <tr><td>13:30</td><td>רחל ג.</td><td>הארכות</td><td>₪250</td><td><span class="badge gold">עכשיו</span></td></tr>
-    <tr><td style="color:var(--red)">14:30</td><td style="color:var(--muted)">—</td><td style="color:var(--muted)">פנוי</td><td></td><td><span class="badge red">ריק</span></td></tr>
-    <tr><td>16:00</td><td>טובה כ.</td><td>מניקור ג'ל</td><td>₪220</td><td><span class="badge blue">ממתינה</span></td></tr>
-  </table></div>
+  <div class="ptitle">התורים שלי</div>
+  <div class="psub">יעל לוי · שבת, 8 במרץ 2026</div>
+
+  <div class="stats3" style="margin-bottom:20px;">
+    <div class="scard"><div class="sc-icon">👥</div><div class="sc-label">לקוחות היום</div><div class="sc-val">5</div><div class="sc-change up">▲ 1 מעל ממוצע</div></div>
+    <div class="scard"><div class="sc-icon">💰</div><div class="sc-label">הכנסות היום</div><div class="sc-val">₪1,100</div><div class="sc-change up">▲ 12%</div></div>
+    <div class="scard" style="border-color:rgba(192,96,96,.2)"><div class="sc-icon">⬜</div><div class="sc-label">חלון פנוי</div><div class="sc-val" style="color:var(--red)">14:30</div><div class="sc-change down">ריק — שווה למלא</div></div>
+  </div>
+
+  <div style="display:flex;gap:8px;margin-bottom:18px;">
+    <button class="btn btn-outline btn-sm">◀ אתמול</button>
+    <button class="btn btn-gold btn-sm">היום</button>
+    <button class="btn btn-outline btn-sm">מחר ▶</button>
+  </div>
+
+  <div class="schedule-day-view">
+    <div class="schedule-slot busy">
+      <div class="slot-time">10:00</div>
+      <div class="slot-divider active"></div>
+      <div class="slot-info">
+        <div class="slot-client">מיכל דוד</div>
+        <div class="slot-service">מניקור + ג'ל לק · 90 דק'</div>
+      </div>
+      <div class="slot-right">
+        <div class="slot-price">₪220</div>
+        <span class="badge green">הסתיים ✓</span>
+      </div>
+    </div>
+
+```
+<div class="schedule-slot busy">
+  <div class="slot-time">12:00</div>
+  <div class="slot-divider active"></div>
+  <div class="slot-info">
+    <div class="slot-client">שרה פרץ</div>
+    <div class="slot-service">פדיקור · 60 דק'</div>
+  </div>
+  <div class="slot-right">
+    <div class="slot-price">₪190</div>
+    <span class="badge green">הסתיים ✓</span>
+  </div>
+</div>
+
+<div class="schedule-slot busy" style="border-color:rgba(154,122,74,.4);background:rgba(154,122,74,.04)">
+  <div class="slot-time" style="color:var(--gold2)">13:30</div>
+  <div class="slot-divider" style="background:var(--gold)"></div>
+  <div class="slot-info">
+    <div class="slot-client">רחל גולן</div>
+    <div class="slot-service">הארכות · 120 דק'</div>
+  </div>
+  <div class="slot-right">
+    <div class="slot-price">₪250</div>
+    <span class="badge gold">עכשיו 🔄</span>
+  </div>
+</div>
+
+<div class="schedule-slot empty">
+  <div class="slot-time" style="color:var(--red)">14:30</div>
+  <div class="slot-divider" style="background:var(--border)"></div>
+  <div class="slot-info">
+    <div class="slot-empty-text">חלון פנוי — ₪0 פוטנציאלי</div>
+  </div>
+  <div class="slot-right">
+    <button class="btn btn-outline btn-sm">+ מלאי</button>
+  </div>
+</div>
+
+<div class="schedule-slot busy">
+  <div class="slot-time">16:00</div>
+  <div class="slot-divider"></div>
+  <div class="slot-info">
+    <div class="slot-client">טובה כץ</div>
+    <div class="slot-service">מניקור + ג'ל לק · 90 דק'</div>
+  </div>
+  <div class="slot-right">
+    <div class="slot-price">₪220</div>
+    <span class="badge blue">ממתינה</span>
+  </div>
+</div>
+```
+
+  </div>
 </div>
 
 <div class="page" id="page-m-clients">
@@ -909,7 +1593,26 @@ padding:14px 0;border-bottom:1px solid var(–border);
 <!-- CLIENT PAGES -->
 
 <div class="page" id="page-c-home">
-  <div class="ptitle">ברוכה הבאה, מיכל ✨</div><div class="psub">די מארה מוך · הסיסטנט האישי שלך</div>
+  <div class="ptitle">שלום, מיכל ✨</div>
+  <div class="psub">8 במרץ 2026 · שבת</div>
+
+  <div class="next-appt-banner">
+    <div class="nab-date">
+      <div class="nab-day">22</div>
+      <div class="nab-month">מרץ</div>
+    </div>
+    <div class="nab-divider"></div>
+    <div class="nab-info">
+      <div class="nab-title">מניקור + ג'ל לק 💅</div>
+      <div class="nab-detail">14:00 · יעל לוי · ₪220</div>
+      <div class="nab-countdown">⏰ עוד 14 ימים</div>
+    </div>
+    <div class="nab-actions">
+      <button class="btn btn-gold btn-sm">שנה תור</button>
+      <button class="btn btn-outline btn-sm">בטל</button>
+    </div>
+  </div>
+
   <div class="stats3">
     <div class="scard" style="border:1px solid var(--gold3)"><div class="sc-icon">⭐</div><div class="sc-label">הנקודות שלך</div><div class="sc-val" style="color:var(--gold)">1,240</div><div class="sc-change up">= ₪62 לטיפול הבא</div></div>
     <div class="scard"><div class="sc-icon">📅</div><div class="sc-label">התור הבא</div><div class="sc-val" style="font-size:18px;">22 מרץ</div><div class="sc-change">14:00 · יעל ל.</div></div>
@@ -934,23 +1637,165 @@ padding:14px 0;border-bottom:1px solid var(–border);
 </div>
 
 <div class="page" id="page-c-book">
-  <div class="ptitle">קביעת תור</div><div class="psub">הזמיני תור בקלות</div>
-  <div class="g2">
-    <div class="box"><div class="box-title">בחרי שירות</div>
-      <div class="fgroup"><label class="flabel">שירות</label><select class="input"><option>מניקור + ג'ל — ₪220</option><option>הארכות — ₪250</option><option>פדיקור — ₪190</option></select></div>
-      <div class="fgroup"><label class="flabel">מניקוריסטית</label><select class="input"><option>יעל לוי ⭐ 4.9</option><option>שירה כהן ⭐ 4.8</option></select></div>
-      <div class="fgroup"><label class="flabel">תאריך</label><input class="input" type="date" value="2026-03-22"/></div>
-      <div class="fgroup"><label class="flabel">שעה</label>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
-          <button class="btn btn-outline btn-sm">10:00</button><button class="btn btn-gold btn-sm">14:00 ✓</button><button class="btn btn-outline btn-sm">17:00</button>
+  <div class="ptitle">קביעת תור</div>
+  <div class="psub">4 צעדים פשוטים</div>
+
+  <div class="g2" style="align-items:start;">
+    <div class="box" style="padding:0;overflow:hidden;">
+      <div class="book-wizard">
+
+```
+    <!-- STEP 1: Service -->
+    <div class="book-step-header" onclick="toggleBookStep(1)">
+      <div class="book-step-num active" id="bsn1">1</div>
+      <div>
+        <div class="book-step-title">בחרי שירות</div>
+        <div class="book-step-subtitle" id="bss1">מה תרצי לעשות?</div>
+      </div>
+    </div>
+    <div class="book-step-body open" id="bsb1">
+      <div class="service-cards">
+        <div class="service-card selected" onclick="selectService(this,'מניקור + ג'ל','90 דק'','₪220')">
+          <div class="service-card-icon">💅</div>
+          <div class="service-card-name">מניקור + ג'ל</div>
+          <div class="service-card-duration">90 דקות</div>
+          <div class="service-card-price">₪220</div>
+        </div>
+        <div class="service-card" onclick="selectService(this,'הארכות','120 דק'','₪250')">
+          <div class="service-card-icon">✨</div>
+          <div class="service-card-name">הארכות</div>
+          <div class="service-card-duration">120 דקות</div>
+          <div class="service-card-price">₪250</div>
+        </div>
+        <div class="service-card" onclick="selectService(this,'פדיקור','60 דק'','₪190')">
+          <div class="service-card-icon">🦶</div>
+          <div class="service-card-name">פדיקור</div>
+          <div class="service-card-duration">60 דקות</div>
+          <div class="service-card-price">₪190</div>
         </div>
       </div>
-      <button class="btn btn-gold" style="width:100%;margin-top:8px;">אשרי תור</button>
+      <button class="btn btn-gold" style="width:100%;margin-top:16px;" onclick="nextBookStep(1)">המשך →</button>
     </div>
-    <div class="box"><div class="box-title">התורים הקרובים</div>
-      <div class="hist-item"><div class="hist-date">22 מרץ</div><div class="hist-content"><div class="hist-title">מניקור ג'ל</div><div class="hist-detail">14:00 · יעל לוי · ₪220</div></div><span class="badge gold">ממתין</span></div>
-      <div class="hist-item"><div class="hist-date">5 אפר'</div><div class="hist-content"><div class="hist-title">פדיקור</div><div class="hist-detail">12:00 · שירה כהן · ₪190</div></div><span class="badge blue">תור</span></div>
+
+    <!-- STEP 2: Master -->
+    <div class="book-step-header" onclick="toggleBookStep(2)">
+      <div class="book-step-num" id="bsn2">2</div>
+      <div>
+        <div class="book-step-title">בחרי מניקוריסטית</div>
+        <div class="book-step-subtitle" id="bss2">מי תטפל בך?</div>
+      </div>
     </div>
+    <div class="book-step-body" id="bsb2">
+      <div class="master-cards">
+        <div class="master-card selected" onclick="selectMaster(this,'יעל לוי')">
+          <div class="mini-ava" style="background:linear-gradient(135deg,#9a7a4a,#c4a882);width:40px;height:40px;font-size:12px;">יל</div>
+          <div class="master-card-info">
+            <div class="master-card-name">יעל לוי</div>
+            <div class="master-card-rating">⭐ 4.9 · 42 ביקורות</div>
+            <div class="master-card-avail">✓ פנויה</div>
+          </div>
+        </div>
+        <div class="master-card" onclick="selectMaster(this,'שירה כהן')">
+          <div class="mini-ava" style="background:linear-gradient(135deg,#b8788a,#d4a0b0);width:40px;height:40px;font-size:12px;">שכ</div>
+          <div class="master-card-info">
+            <div class="master-card-name">שירה כהן</div>
+            <div class="master-card-rating">⭐ 4.8 · 37 ביקורות</div>
+            <div class="master-card-avail">✓ פנויה</div>
+          </div>
+        </div>
+        <div class="master-card" onclick="selectMaster(this,'מיה אברהם')">
+          <div class="mini-ava" style="background:linear-gradient(135deg,#6a8aaa,#4a6a8a);width:40px;height:40px;font-size:12px;">מא</div>
+          <div class="master-card-info">
+            <div class="master-card-name">מיה אברהם</div>
+            <div class="master-card-rating">⭐ 4.7 · 28 ביקורות</div>
+            <div class="master-card-avail" style="color:var(--muted)">בהפסקה עד 15:00</div>
+          </div>
+        </div>
+        <div class="master-card" onclick="selectMaster(this,'ללא העדפה')">
+          <div class="mini-ava" style="background:linear-gradient(135deg,#9a8e82,#6e6258);width:40px;height:40px;font-size:12px;">⭐</div>
+          <div class="master-card-info">
+            <div class="master-card-name">ללא העדפה</div>
+            <div class="master-card-rating">המהירה ביותר</div>
+            <div class="master-card-avail">✓ זמינה עכשיו</div>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-gold" style="width:100%;margin-top:16px;" onclick="nextBookStep(2)">המשך →</button>
+    </div>
+
+    <!-- STEP 3: Date -->
+    <div class="book-step-header" onclick="toggleBookStep(3)">
+      <div class="book-step-num" id="bsn3">3</div>
+      <div>
+        <div class="book-step-title">בחרי תאריך ושעה</div>
+        <div class="book-step-subtitle" id="bss3">מתי נתראה?</div>
+      </div>
+    </div>
+    <div class="book-step-body" id="bsb3">
+      <div style="margin-bottom:16px;">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:10px;letter-spacing:.5px;">תאריך</div>
+        <div class="date-strip">
+          <div class="date-chip today" onclick="selectDate(this,'היום')"><div class="date-chip-weekday">א'</div><div class="date-chip-day">8</div><div class="date-chip-month">מרץ</div></div>
+          <div class="date-chip" onclick="selectDate(this,'ב' 9 מרץ')"><div class="date-chip-weekday">ב'</div><div class="date-chip-day">9</div><div class="date-chip-month">מרץ</div></div>
+          <div class="date-chip" onclick="selectDate(this,'ג' 10 מרץ')"><div class="date-chip-weekday">ג'</div><div class="date-chip-day">10</div><div class="date-chip-month">מרץ</div></div>
+          <div class="date-chip selected" onclick="selectDate(this,'ד' 11 מרץ')"><div class="date-chip-weekday">ד'</div><div class="date-chip-day">11</div><div class="date-chip-month">מרץ</div></div>
+          <div class="date-chip" onclick="selectDate(this,'ה' 12 מרץ')"><div class="date-chip-weekday">ה'</div><div class="date-chip-day">12</div><div class="date-chip-month">מרץ</div></div>
+          <div class="date-chip" onclick="selectDate(this,'ו' 13 מרץ')"><div class="date-chip-weekday">ו'</div><div class="date-chip-day">13</div><div class="date-chip-month">מרץ</div></div>
+          <div class="date-chip" onclick="selectDate(this,'א' 15 מרץ')"><div class="date-chip-weekday">א'</div><div class="date-chip-day">15</div><div class="date-chip-month">מרץ</div></div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:10px;letter-spacing:.5px;">שעה פנויה</div>
+        <div class="time-grid">
+          <div class="time-slot busy">09:00</div>
+          <div class="time-slot" onclick="selectTime(this)">10:00</div>
+          <div class="time-slot busy">11:00</div>
+          <div class="time-slot" onclick="selectTime(this)">12:00</div>
+          <div class="time-slot selected" onclick="selectTime(this)">14:00</div>
+          <div class="time-slot" onclick="selectTime(this)">15:30</div>
+          <div class="time-slot" onclick="selectTime(this)">17:00</div>
+          <div class="time-slot busy">18:30</div>
+        </div>
+      </div>
+      <button class="btn btn-gold" style="width:100%;margin-top:16px;" onclick="nextBookStep(3)">המשך →</button>
+    </div>
+
+    <!-- STEP 4: Confirm -->
+    <div class="book-step-header" onclick="toggleBookStep(4)">
+      <div class="book-step-num" id="bsn4">4</div>
+      <div>
+        <div class="book-step-title">אישור</div>
+        <div class="book-step-subtitle" id="bss4">סיכום ואישור סופי</div>
+      </div>
+    </div>
+    <div class="book-step-body" id="bsb4">
+      <div class="book-summary">
+        <div class="book-summary-title">סיכום התור</div>
+        <div class="book-sum-row"><div class="book-sum-label">שירות</div><div class="book-sum-val" id="sum-service">מניקור + ג'ל</div></div>
+        <div class="book-sum-row"><div class="book-sum-label">מניקוריסטית</div><div class="book-sum-val" id="sum-master">יעל לוי</div></div>
+        <div class="book-sum-row"><div class="book-sum-label">תאריך</div><div class="book-sum-val" id="sum-date">ד' 11 מרץ</div></div>
+        <div class="book-sum-row"><div class="book-sum-label">שעה</div><div class="book-sum-val" id="sum-time">14:00</div></div>
+        <div class="book-sum-row"><div class="book-sum-label">מחיר</div><div class="book-sum-total" id="sum-price">₪220</div></div>
+      </div>
+      <button class="btn btn-gold" style="width:100%;margin-top:16px;padding:16px;font-size:15px;letter-spacing:1px;" onclick="confirmBooking()">✓ אשרי תור</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- UPCOMING -->
+<div style="display:flex;flex-direction:column;gap:14px;">
+  <div class="box"><div class="box-title">התורים הקרובים</div>
+    <div class="hist-item"><div class="hist-date" style="color:var(--gold2)">22 מרץ</div><div class="hist-content"><div class="hist-title">מניקור ג'ל</div><div class="hist-detail">14:00 · יעל לוי · ₪220</div></div><span class="badge gold">ממתין</span></div>
+    <div class="hist-item"><div class="hist-date">5 אפר'</div><div class="hist-content"><div class="hist-title">פדיקור</div><div class="hist-detail">12:00 · שירה כהן · ₪190</div></div><span class="badge blue">תור</span></div>
+  </div>
+  <div class="box" style="background:linear-gradient(135deg,rgba(154,122,74,.06),rgba(184,120,138,.04));border-color:var(--gold3)">
+    <div style="font-size:13px;color:var(--muted2);margin-bottom:8px;">💡 טיפ</div>
+    <div style="font-size:12px;color:var(--muted);line-height:1.7;">ציפורניים ג'ל מחזיקות בממוצע 3 שבועות. תוריד אצלנו — לא בבית!</div>
+  </div>
+</div>
+```
+
   </div>
 </div>
 
@@ -1347,6 +2192,95 @@ function loadRole(role){
   document.getElementById('rolePillText').textContent=labels[role];
   const avas={owner:'בס',master:'יל',client:'מד'};
   document.getElementById('topAva').textContent=avas[role];
+}
+
+// ===== SIDEBAR TOGGLE =====
+function toggleSidebar(){
+  const sb = document.querySelector('.sidebar');
+  sb.classList.toggle('collapsed');
+  const btn = document.getElementById('sidebarToggle');
+  btn.textContent = sb.classList.contains('collapsed') ? '☰' : '✕';
+}
+
+// ===== BOOKING WIZARD =====
+let bookData = { service: "מניקור + ג'ל", duration: "90 דק'", price: "₪220", master: "יעל לוי", date: "ד' 11 מרץ", time: "14:00" };
+
+function toggleBookStep(n){
+  for(let i=1;i<=4;i++){
+    document.getElementById('bsb'+i).classList.remove('open');
+  }
+  document.getElementById('bsb'+n).classList.add('open');
+}
+
+function nextBookStep(current){
+  const next = current + 1;
+  if(next > 4) return;
+  // Mark current as done
+  const num = document.getElementById('bsn'+current);
+  num.classList.remove('active');
+  num.classList.add('done');
+  num.textContent = '✓';
+  // Activate next
+  document.getElementById('bsn'+next).classList.add('active');
+  toggleBookStep(next);
+  updateSummary();
+}
+
+function selectService(el, name, duration, price){
+  document.querySelectorAll('.service-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  bookData.service = name; bookData.duration = duration; bookData.price = price;
+  document.getElementById('bss1').textContent = name + ' · ' + price;
+}
+
+function selectMaster(el, name){
+  document.querySelectorAll('.master-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  bookData.master = name;
+  document.getElementById('bss2').textContent = name;
+}
+
+function selectDate(el, label){
+  document.querySelectorAll('.date-chip').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  bookData.date = label;
+}
+
+function selectTime(el){
+  if(el.classList.contains('busy')) return;
+  document.querySelectorAll('.time-slot').forEach(s=>s.classList.remove('selected'));
+  el.classList.add('selected');
+  bookData.time = el.textContent;
+  document.getElementById('bss3').textContent = bookData.date + ' · ' + bookData.time;
+}
+
+function updateSummary(){
+  document.getElementById('sum-service').textContent = bookData.service;
+  document.getElementById('sum-master').textContent = bookData.master;
+  document.getElementById('sum-date').textContent = bookData.date;
+  document.getElementById('sum-time').textContent = bookData.time;
+  document.getElementById('sum-price').textContent = bookData.price;
+  document.getElementById('bss4').textContent = bookData.date + ' בשעה ' + bookData.time;
+}
+
+function confirmBooking(){
+  const btn = document.querySelector('#bsb4 .btn-gold');
+  btn.textContent = '✓ התור אושר! נשלח SMS';
+  btn.style.background = 'var(--green)';
+  btn.disabled = true;
+  setTimeout(()=>{
+    btn.textContent = '✓ אשרי תור';
+    btn.style.background = '';
+    btn.disabled = false;
+    // reset wizard
+    for(let i=1;i<=4;i++){
+      const num = document.getElementById('bsn'+i);
+      num.classList.remove('done','active');
+      num.textContent = i;
+    }
+    document.getElementById('bsn1').classList.add('active');
+    toggleBookStep(1);
+  }, 3000);
 }
 
 function approveUser(itemId){
